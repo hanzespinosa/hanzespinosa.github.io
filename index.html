@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hanz Espinosa</title>
+<meta name="claude:search" content="A personal homepage typeset like a mathematics paper, with numbered § sections, a theorem-and-proof introduction, a vertical number-line timeline whose dots light up as you scroll, and an animated Fourier-series figure where a chain of spinning circles draws the name Hanz once, with a slider for the number of circles, and a small copy in the sticky header that writes itself out as you scroll. It lists an about section, a timeline, projects, notes and contact links in a single quiet column. Similar to an academic personal site or a LaTeX-style portfolio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8e6e1);--mute:light-dark(#5b606b,#9aa0aa);--rule:light-dark(#dcdde0,#2a2f38);--red:light-dark(#c1121f,#ff5a63);--blue:light-dark(#0b4f8a,#6fb2f0);--panel:light-dark(#f4f5f7,#161a21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,"Times New Roman",serif;overflow-x:clip}
+a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--red)}
+a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left,0px))}
+header{border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:5;background:var(--bg)}
+.brand{display:flex;align-items:center;gap:12px}
+#mini{width:84px;height:34px;display:block}
+header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;padding-block:18px}
+.mark{font-weight:600;color:var(--ink);text-decoration:none;font-size:19px}
+nav{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px}
+nav a{color:var(--mute);text-decoration:none;padding:6px 0}
+nav a:hover{color:var(--ink)}
+nav span{color:var(--rule)}
+h1{font-size:clamp(34px,6vw,50px);line-height:1.05;font-weight:600;margin:48px 0 8px;letter-spacing:-.01em}
+h2{font-size:24px;font-weight:600;margin:64px 0 16px;line-height:1.2}
+h2 .n,h3 .n{color:var(--red);margin-right:10px;font-weight:400}
+h3{font-size:18px;font-weight:600;margin:28px 0 8px}
+p{margin:0 0 14px}
+.lede{font-size:19px;color:var(--mute);margin-bottom:28px}
+.thm{border-left:2px solid var(--ink);padding:2px 0 2px 18px;margin:20px 0}
+.thm b{font-weight:600}.thm i{color:var(--mute)}
+.qed{float:right;color:var(--mute)}
+figure{margin:28px 0 8px}
+.plate{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:14px}
+canvas{display:block;width:100%;height:clamp(220px,42vw,380px)}
+.ctl.one{grid-template-columns:minmax(0,1fr);max-width:320px}
+.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 18px;margin-top:12px;font-size:14px;color:var(--mute)}
+.ctl label{display:flex;flex-direction:column;gap:2px}
+.ctl output{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
+#nl{margin:28px 0 0}
+#nl>figcaption{margin:0 0 22px}
+.nlb{position:relative}
+.ax,.fill{position:absolute;left:56px;top:0;width:1px;background:var(--rule)}
+.fill{background:var(--ink);height:0}
+.tk{position:absolute;left:52px;width:9px;height:1px;background:var(--mute)}
+.yr{position:absolute;left:0;width:44px;text-align:right;transform:translateY(-50%);font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.dot{position:absolute;left:56.5px;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--mute);background:var(--bg);transform:translate(-50%,-50%);transition:background .25s,border-color .25s}
+.dot.done{border-color:var(--ink)}.dot.miss{border-color:var(--red)}
+.dot.lit{background:var(--ink)}.dot.miss.lit{background:var(--red)}
+.nlb svg{position:absolute;inset:0;overflow:visible;pointer-events:none}
+.lb{position:absolute;left:92px;right:0;display:flex;flex-direction:column;line-height:1.45}
+.lb small{font-size:13px;color:var(--mute);margin-top:2px}
+.lb.plan>span{color:var(--mute)}
+.open{display:flex;align-items:baseline;gap:12px;color:var(--mute);margin-top:12px}
+.open i{display:inline-block;width:.6em;height:.6em;border:1px solid currentColor}
+@media(prefers-reduced-motion:reduce){.dot{transition:none}}
+figcaption{font-size:14px;color:var(--mute);margin-top:10px}
+figcaption b{color:var(--ink);font-weight:600}
+dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:8px 18px;margin:0}
+dt{color:var(--mute);font-style:italic}dd{margin:0}
+details{margin:6px 0 18px;font-size:15px;color:var(--mute)}
+summary{cursor:pointer;color:var(--blue);list-style:none;padding:6px 0;width:max-content}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+ Note"}details[open] summary::before{content:"− Note"}
+details p{border-left:1px dashed var(--rule);padding-left:14px}
+.list{list-style:none;padding:0;margin:0}
+.list li{padding:14px 0;border-top:1px solid var(--rule)}
+.list li:last-child{border-bottom:1px solid var(--rule)}
+.list .t{font-weight:600}.list .d{color:var(--mute);font-size:15px;display:block}
+.list .y{float:right;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;margin-left:12px}
+.sample{font-size:13px;color:var(--mute);font-style:italic;margin-top:8px}
+blockquote{margin:56px 0 0;padding:0;font-style:italic;font-size:19px;line-height:1.5}
+blockquote cite{display:block;font-style:normal;font-size:14px;color:var(--mute);margin-top:8px}
+.contact{display:flex;flex-wrap:wrap;gap:10px 28px;padding:0;list-style:none}
+.contact li{display:flex;flex-direction:column}
+.contact small{color:var(--mute);font-size:13px}
+footer{margin-top:72px;border-top:1px solid var(--rule)}
+footer .wrap{padding-block:22px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+@media(max-width:560px){.ctl{grid-template-columns:minmax(0,1fr)}dl{grid-template-columns:minmax(0,1fr);gap:0 0}dd{margin-bottom:10px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><canvas id="mini" aria-hidden="true"></canvas><a class="mark" href="#top">hanz.espinosa</a></div>
+  <nav aria-label="Sections"><a href="#about">§1 About</a><span>·</span><a href="#timeline">§2 Timeline</a><span>·</span><a href="#projects">§3 Projects</a><span>·</span><a href="#notes">§4 Notes</a><span>·</span><a href="#contact">§5 Contact</a></nav>
+</div></header>
+
+<main class="wrap" id="top">
+  <h1>Hanz Espinosa</h1>
+  <p class="lede">Student at Ateneo de Manila University. I build things and write down what I learn.</p>
+
+  <div class="thm"><b>Theorem 0.</b> Small things, done every day, add up to something large.<br><i>Proof.</i> In progress. <span class="qed">∎?</span></div>
+
+  <figure>
+    <div class="plate">
+      <canvas id="hg" aria-label="Spinning circles tracing the name Hanz"></canvas>
+      <div class="ctl one">
+        <label for="nc">circles <output id="onc">80</output><input id="nc" type="range" min="2" max="300" step="1" value="80"></label>
+      </div>
+    </div>
+    <figcaption><b>Figure 0.1.</b> “Hanz”, written as a Fourier series: a chain of spinning circles whose tip traces the name. Fewer circles give a rougher hand. As you scroll, the small copy at the top writes itself out with you.</figcaption>
+  </figure>
+
+  <h2 id="about"><span class="n">§1</span>About</h2>
+  <h3><span class="n">1.1</span>Definitions</h3>
+  <dl>
+    <dt>Name</dt><dd>Hanz Gabriel Espinosa</dd>
+    <dt>School</dt><dd>Ateneo de Manila University</dd>
+    <dt>Based in</dt><dd>Manila, Philippines</dd>
+    <dt>Studying</dt><dd>Your course and year go here</dd>
+    <dt>Interested in</dt><dd>Three or four things you think about the most</dd>
+  </dl>
+
+  <h3><span class="n">1.2</span>In plain words</h3>
+  <p>This is where a few short paragraphs about you go, in your own voice. What you are working on right now, what got you into it, and what you would like to be doing in a few years.</p>
+  <p>Keep it honest and a little personal. The best homepages read like a person talking, not a résumé.</p>
+  <details><summary></summary><p>Notes like this one open and close. Use them for side comments, footnotes, or the longer version of a story.</p></details>
+
+  <h2 id="timeline"><span class="n">§2</span>Timeline</h2>
+  <figure id="nl"><figcaption id="nlc"></figcaption><div class="nlb" id="nlb"></div></figure>
+  <p class="open"><i role="img" aria-label="Proof not finished"></i><span id="nlo"></span></p>
+  <p class="sample">Sample timeline entries. Replace them with your own dates.</p>
+
+  <h2 id="projects"><span class="n">§3</span>Projects</h2>
+  <ul class="list" id="pj"></ul>
+  <p class="sample">Sample projects. Replace them with your own work and links.</p>
+
+  <h2 id="notes"><span class="n">§4</span>Notes and posts</h2>
+  <ul class="list" id="nt"></ul>
+  <p class="sample">Sample post titles.</p>
+
+  <h2 id="contact"><span class="n">§5</span>Contact</h2>
+  <ul class="contact">
+    <li><small>Email</small><span>you@example.com</span></li>
+    <li><small>GitHub</small><a href="https://github.com/">github.com/your-handle</a></li>
+    <li><small>LinkedIn</small><a href="https://www.linkedin.com/">linkedin.com/in/your-handle</a></li>
+  </ul>
+
+  <blockquote>“What I cannot create, I do not understand.”<cite>Richard Feynman, written on his blackboard at the time of his death</cite></blockquote>
+</main>
+
+<footer><div class="wrap"><span>© 2026 Hanz Espinosa</span><span>Typeset in Literata. Proof in progress.</span></div></footer>
+
+<script>
+{
+// Timeline: [year, month (0 = year only), lines of text, done | miss | plan]
+const Y0=2022,Y1=2030,PX=100;
+const tl=[
+  [2022,8,["Started at Ateneo de Manila University"],"done"],
+  [2023,3,["First hackathon","Did not place"],"miss"],
+  [2023,11,["Started building things on my own"],"done"],
+  [2024,10,["Second try: placed"],"done"],
+  [2025,6,["First project people actually used"],"done"],
+  [2026,12,["Made this website"],"done"],
+  [2027,5,["Graduate from Ateneo"],"plan"],
+  [2027,9,["Next step: work or grad school"],"plan"],
+  [Y1,0,["End of proof"],"plan"]
+];
+const pj=[
+  ["Project one","One line on what it is and what you learned building it.","2026","#"],
+  ["Project two","A class project, a hackathon entry, or a side thing.","2025","#"],
+  ["Project three","Anything you made that you would show a friend.","2024","#"]
+];
+const nt=[
+  ["What I learned this semester","2026"],
+  ["Notes on a book I keep rereading","2025"]
+];
+{
+const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const WORD={done:'proved',miss:'not yet',plan:'planned'};
+const box=document.getElementById('nlb'),now=new Date();
+const tNow=now.getFullYear()+now.getMonth()/12-Y0;
+const ty=([y,m])=>(y+(m?(m-1)/12:0)-Y0)*PX;
+const yrs=Array.from({length:Y1-Y0+1},(_,i)=>Y0+i);
+box.innerHTML='<div class="ax"></div><div class="fill" id="nlf"></div>'+
+  yrs.map(y=>`<span class="tk" style="top:${(y-Y0)*PX}px"></span><span class="yr" style="top:${(y-Y0)*PX}px">${y}</span>`).join('')+
+  '<svg id="nls"></svg>'+
+  tl.map(e=>`<span class="dot ${e[3]}" style="top:${ty(e)}px"></span>`).join('')+
+  tl.map(e=>`<div class="lb ${e[3]}">${e[2].map(l=>`<span>${l}</span>`).join('')}<small>${e[1]?MO[e[1]-1]+' ':''}${e[0]} · ${WORD[e[3]]}</small></div>`).join('');
+document.getElementById('nlc').textContent=`${Y0} to ${Y1}`;
+document.getElementById('nlo').textContent=`Proof not finished. Check back in ${Y1}.`;
+document.getElementById('nl').setAttribute('aria-label','Number line from '+Y0+' to '+Y1+'. '+tl.map(e=>e[2].join(', ')+', '+(e[1]?MO[e[1]-1]+' ':'')+e[0]+': '+WORD[e[3]]).join('. '));
+const lbs=[...box.querySelectorAll('.lb')],dots=[...box.querySelectorAll('.dot')],svg=document.getElementById('nls'),fill=document.getElementById('nlf');
+function lay(){
+  let floor=-Infinity,html='';
+  lbs.forEach((lb,i)=>{
+    const y=ty(tl[i]),top=Math.max(y-12,floor);
+    lb.style.top=top+'px';floor=top+lb.offsetHeight+14;
+    html+=`<line x1="62" y1="${y}" x2="86" y2="${top+12}" stroke="var(--rule)" stroke-width="1"/>`;
+  });
+  const H=Math.max((Y1-Y0)*PX,floor)+20;
+  box.style.height=H+'px';svg.setAttribute('height',H);svg.innerHTML=html;
+  for(const el of box.querySelectorAll('.ax'))el.style.height=(Y1-Y0)*PX+'px';
+  prog();
+}
+const cap=Math.min(Y1-Y0,Math.max(0,tNow))*PX;
+function prog(){
+  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const h=rm?cap:Math.min(cap,Math.max(0,innerHeight*0.6-box.getBoundingClientRect().top));
+  fill.style.height=h+'px';
+  dots.forEach((d,i)=>d.classList.toggle('lit',tl[i][3]!=='plan'&&ty(tl[i])<=h+0.5));
+}
+const nro=new ResizeObserver(lay);nro.observe(box);
+let nq=0;addEventListener('scroll',()=>{if(!nq)nq=requestAnimationFrame(()=>{nq=0;prog()})},{passive:true});
+}
+document.getElementById('pj').innerHTML=pj.map(([t,d,y,u])=>`<li><span class="y">${y}</span><a class="t" href="${u}">${t}</a><span class="d">${d}</span></li>`).join('');
+document.getElementById('nt').innerHTML=nt.map(([t,y])=>`<li><span class="y">${y}</span><span class="t">${t}</span></li>`).join('');
+
+const cv=document.getElementById('hg'),ctx=cv.getContext('2d');
+const $=i=>document.getElementById(i);
+
+// The name as pen strokes: [points, pen down?]. Box is x 10..90, y 5..40.
+const arc=(cx,cy,r,a0,a1,n=24)=>Array.from({length:n+1},(_,i)=>{const a=a0+(a1-a0)*i/n;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]});
+const segs=[
+  [[[10,40],[10,5]],1],
+  [[[10,5],[10,22]],0],
+  [[[10,22],[28,22]],1],
+  [[[28,22],[28,5]],0],
+  [[[28,5],[28,40]],1],
+  [[[28,40],[51,25]],0],
+  [arc(43,30.5,8.5,-0.6,-0.6-2*Math.PI,40),1],
+  [[[49.7,25.4],[51,21]],0],
+  [[[51,21],[51,40]],1],
+  [[[51,40],[58,40]],0],
+  [[[58,40],[58,21]],1],
+  [[[58,21],[58,27]],0],
+  [arc(64,27,6,Math.PI,2*Math.PI).concat([[70,40]]),1],
+  [[[70,40],[76,21]],0],
+  [[[76,21],[90,21],[76,40],[90,40]],1],
+  [[[90,40],[10,40]],0]
+];
+// Resample the whole loop evenly by length.
+const M=600,raw=[];
+for(const [pts,on] of segs)for(let i=1;i<pts.length;i++)raw.push([pts[i-1],pts[i],on]);
+const lens=raw.map(([a,b])=>Math.hypot(b[0]-a[0],b[1]-a[1])),L=lens.reduce((s,x)=>s+x,0);
+const P=[],on=[];
+for(let k=0,j=0,acc=0;k<M;k++){
+  const s=k/M*L;
+  while(acc+lens[j]<s)acc+=lens[j++];
+  const [a,b,o]=raw[j],t=lens[j]?(s-acc)/lens[j]:0;
+  P.push([a[0]+(b[0]-a[0])*t-50,a[1]+(b[1]-a[1])*t-22.5]);on.push(o);
+}
+// Discrete Fourier transform, biggest circles first.
+const F=[];
+for(let f=-M/2;f<M/2;f++){
+  let re=0,im=0;
+  for(let n=0;n<M;n++){const a=-2*Math.PI*f*n/M;re+=P[n][0]*Math.cos(a)-P[n][1]*Math.sin(a);im+=P[n][0]*Math.sin(a)+P[n][1]*Math.cos(a)}
+  F.push({f,re:re/M,im:im/M,r:Math.hypot(re,im)/M});
+}
+F.sort((a,b)=>b.r-a.r);
+
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+let step=0,W=0,H=0,S=1;const cache={};
+function size(){
+  const r=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;
+  cv.width=W*r;cv.height=H*r;ctx.setTransform(r,0,0,r,0,0);
+  S=Math.min(W*0.78/80,H*0.62/35);
+}
+function pts(){const nc=+$('nc').value;if(cache.nc!==nc){cache.nc=nc;cache.pts=Array.from({length:M},(_,k)=>tip(k,nc))}return cache.pts}
+function tip(k,nc){let x=0,y=0;for(let i=0;i<nc;i++){const c=F[i],a=2*Math.PI*c.f*k/M;x+=c.re*Math.cos(a)-c.im*Math.sin(a);y+=c.re*Math.sin(a)+c.im*Math.cos(a)}return[x,y]}
+function frame(){
+  const nc=+$('nc').value,cx=W/2,cy=H/2;
+  const red=getComputedStyle(document.querySelector('h2 .n')).color;
+  const blue=getComputedStyle(document.querySelector('a')).color;
+  const mute=getComputedStyle(document.querySelector('.lede')).color;
+  ctx.clearRect(0,0,W,H);
+  const end=still.matches?M:step;
+  // trace so far, only where the pen is down
+  ctx.strokeStyle=red;ctx.lineWidth=2.5;ctx.lineCap=ctx.lineJoin='round';ctx.beginPath();
+  let prev=null;
+  for(let k=0;k<=end;k++){
+    const kk=k%M,[x,y]=pts()[kk],X=cx+x*S,Y=cy+y*S;
+    if(on[kk]&&prev)ctx.lineTo(X,Y);else ctx.moveTo(X,Y);
+    prev=on[kk];
+  }
+  ctx.stroke();
+  if(still.matches)return;
+  // the chain of circles
+  let x=0,y=0;ctx.lineWidth=1;
+  for(let i=0;i<nc;i++){
+    const c=F[i],a=2*Math.PI*c.f*step/M;
+    const nx=x+c.re*Math.cos(a)-c.im*Math.sin(a),ny=y+c.re*Math.sin(a)+c.im*Math.cos(a);
+    if(c.r*S>0.6){
+      ctx.globalAlpha=0.25;ctx.strokeStyle=mute;ctx.beginPath();ctx.arc(cx+x*S,cy+y*S,c.r*S,0,2*Math.PI);ctx.stroke();
+      ctx.globalAlpha=0.7;ctx.strokeStyle=blue;ctx.beginPath();ctx.moveTo(cx+x*S,cy+y*S);ctx.lineTo(cx+nx*S,cy+ny*S);ctx.stroke();
+    }
+    x=nx;y=ny;
+  }
+  ctx.globalAlpha=1;ctx.fillStyle=red;ctx.beginPath();ctx.arc(cx+x*S,cy+y*S,3.5,0,2*Math.PI);ctx.fill();
+}
+let playing=!still.matches;
+function loop(){
+  step=Math.min(M,step+2);
+  frame();
+  if(step<M)requestAnimationFrame(loop);else playing=false;
+}
+$('nc').addEventListener('input',()=>{$('onc').textContent=$('nc').value;if(!playing)frame();mini()});
+const ro=new ResizeObserver(()=>{size();if(!playing)frame()});ro.observe(cv);
+size();if(playing)loop();else{step=M;frame()}
+
+// Small name in the header, written out as the page scrolls.
+const mc=$('mini'),mx=mc.getContext('2d');
+function mini(){
+  const r=devicePixelRatio||1,w=mc.clientWidth,h=mc.clientHeight;
+  if(mc.width!==w*r){mc.width=w*r;mc.height=h*r}
+  mx.setTransform(r,0,0,r,0,0);mx.clearRect(0,0,w,h);
+  const max=document.documentElement.scrollHeight-innerHeight;
+  const f=max>0?Math.min(1,Math.max(0,scrollY/max)):1;
+  const k=Math.ceil(f*M),s=Math.min(w/84,h/38),ox=w/2,oy=h/2;
+  const red=getComputedStyle(document.querySelector('h2 .n')).color;
+  mx.lineCap=mx.lineJoin='round';mx.lineWidth=1.6;
+  const Q=pts();
+  const pass=(n,col)=>{mx.strokeStyle=col;mx.beginPath();let pv=0;
+    for(let i=0;i<n;i++){const X=ox+Q[i][0]*s,Y=oy+Q[i][1]*s;if(on[i]&&pv)mx.lineTo(X,Y);else mx.moveTo(X,Y);pv=on[i]}
+    mx.stroke()};
+  pass(M,getComputedStyle(document.querySelector('header')).borderBottomColor);
+  pass(k,red);
+  if(k>0&&k<M){mx.fillStyle=red;mx.beginPath();mx.arc(ox+Q[k-1][0]*s,oy+Q[k-1][1]*s,2.2,0,2*Math.PI);mx.fill()}
+}
+let mq=0;
+addEventListener('scroll',()=>{if(!mq)mq=requestAnimationFrame(()=>{mq=0;mini()})},{passive:true});
+addEventListener('resize',mini);
+mini();
+}
+</script>
+</body>
+</html>
