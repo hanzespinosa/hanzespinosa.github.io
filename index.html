@@ -64,6 +64,7 @@ dt{color:var(--mute);font-style:italic}dd{margin:0}
 .list{list-style:none;padding:0;margin:0}
 .list li{padding:14px 0;border-top:1px solid var(--rule)}
 .list li:last-child{border-bottom:1px solid var(--rule)}
+.list .yh{border:0;padding:0 0 10px;color:var(--mute);font-variant-numeric:tabular-nums}
 .list .t{font-weight:600}.list .d{color:var(--mute);font-size:15px;display:block}
 .list .y{float:right;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;margin-left:12px}
 blockquote{margin:56px 0 0;padding:0;font-style:italic;font-size:19px;line-height:1.5}
@@ -145,20 +146,6 @@ addEventListener('hashchange',show);show();
 
 <script>
 {
-// Timeline: [year, month (0 = year only), lines of text, done | plan]
-const Y0=2022,Y1=2031,PX=110;
-const tl=[
-  [2022,0,["Post-pandemic","Took math seriously"],"done"],
-  [2022,8,["Engineering Mathematics Elective","Chased more math"],"done"],
-  [2023,2,["STAP for Math","Taught circle theorems and their proofs :)"],"done"],
-  [2024,0,["Accepted into DLSU STEM","Wanted to study CS"],"done"],
-  [2026,4,["Accepted into ADMU AMDSc","Dropped pure math at DLSU"],"done"],
-  [2026,6,['<a href="#research">Paper: Tracking Newton’s 2nd Law</a>',"DLSU Senior High School Research Congress"],"done"],
-  [2026,6,['<a href="#research">Paper: Topic modeling Filipino student subreddits</a>',"DLSU Research Congress"],"done"],
-  [2026,12,['<a href="#research">Paper: Topic model educational implications</a>',"ICCE 2026, Christchurch"],"done"],
-  [2030,0,["Graduate with a BS in Applied Mathematics","Ateneo de Manila University"],"plan"],
-  [2031,0,["Master in Data Science","Ateneo de Manila University"],"plan"]
-];
 // Research: [title, authors, venue, year, link, date the link goes live (optional)]
 const rs=[
   ["A Distributed Community of Inquiry Perspective of AI-Educational Tensions in Filipino Student-Centered Subreddits",
@@ -173,6 +160,24 @@ const rs=[
    "Hanz Gabriel L. Espinosa, Josh Caleb B. Aggabao, Kassandra Claveria Calauad, Daniel Caleb Arquiza",
    "DLSU Senior High School Research Congress Conference Proceedings, Vol. 6","2026",
    "https://animorepository.dlsu.edu.ph/dlsushsresconproceedings/vol6/iss5/2/"]
+];
+const isLive=p=>!p[5]||Date.now()>=new Date(p[5]+'T00:00');
+// Timeline link to a paper: opens its page, or the Research tab until that page is up.
+const paper=(p,name)=>`<a href="${isLive(p)?p[4]+'" target="_blank" rel="noopener':'#research'}">Paper: ${name}</a>`;
+
+// Timeline: [year, month (0 = year only), lines of text, done | plan]
+const Y0=2022,Y1=2031,PX=110;
+const tl=[
+  [2022,0,["Post-pandemic","Took math seriously"],"done"],
+  [2022,8,["Engineering Mathematics Elective","Chased more math"],"done"],
+  [2023,2,["STAP for Math","Taught circle theorems and their proofs :)"],"done"],
+  [2024,8,["Accepted into DLSU STEM","Wanted to study CS"],"done"],
+  [2026,4,["Accepted into ADMU AMDSc","Dropped pure math at DLSU"],"done"],
+  [2026,6,[paper(rs[2],"Tracking Newton’s 2nd Law"),"DLSU Senior High School Research Congress"],"done"],
+  [2026,6,[paper(rs[1],"Topic modeling Filipino student subreddits"),"DLSU Research Congress"],"done"],
+  [2026,12,[paper(rs[0],"Topic model educational implications"),"ICCE 2026, Christchurch"],"done"],
+  [2030,0,["Graduate with a BS in Applied Mathematics","Ateneo de Manila University"],"plan"],
+  [2031,0,["Master in Data Science","Ateneo de Manila University"],"plan"]
 ];
 // Notes: [title, year]
 const nt=[];
@@ -212,9 +217,9 @@ function prog(){
 let lq=0;const nro=new ResizeObserver(()=>{if(!lq)lq=requestAnimationFrame(()=>{lq=0;lay()})});nro.observe(box);lbs.forEach(l=>nro.observe(l));addEventListener('hashchange',lay);
 let nq=0;addEventListener('scroll',()=>{if(!nq)nq=requestAnimationFrame(()=>{nq=0;prog()})},{passive:true});
 }
-document.getElementById('rs').innerHTML=rs.map(([t,a,v,y,u,from])=>{
-  const day=from&&new Date(from+'T00:00'),wait=day&&Date.now()<day;
-  return `<li><span class="y">${y}</span>${wait?`<span class="t">${t}</span>`:`<a class="t" href="${u}" target="_blank" rel="noopener">${t}</a>`}<span class="d">${a}</span><span class="d"><i>${v}</i>${wait?` · link available ${day.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}`:''}</span></li>`;
+document.getElementById('rs').innerHTML=rs.map((p,i)=>{
+  const [t,a,v,y,u,from]=p,wait=!isLive(p),day=from&&new Date(from+'T00:00');
+  return (i&&rs[i-1][3]===y?'':`<li class="yh">${y}</li>`)+`<li>${wait?`<span class="t">${t}</span>`:`<a class="t" href="${u}" target="_blank" rel="noopener">${t}</a>`}<span class="d">${a}</span><span class="d"><i>${v}</i>${wait?` · link available ${day.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}`:''}</span></li>`;
 }).join('');
 document.getElementById('nt').innerHTML=nt.length?nt.map(([t,y])=>`<li><span class="y">${y}</span><span class="t">${t}</span></li>`).join(''):'<li><span class="d">First note coming soon.</span></li>';
 
