@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hanz Espinosa</title>
-<meta name="claude:search" content="A personal homepage typeset like a mathematics paper, with each numbered § section in its own tab: about, a vertical number-line timeline, research papers, projects, notes and contact. The home tab has a theorem-and-proof introduction and an animated Fourier-series drawing where a chain of 18 spinning circles writes the name Hanz. Similar to an academic personal site or a LaTeX-style portfolio.">
+<meta name="claude:search" content="A personal homepage with numbered § sections, each in its own tab: about (with a vertical number-line timeline and contact links), research papers, and notes. The home tab has an animated Fourier-series drawing where a chain of 18 spinning circles writes the name Hanz. Similar to an academic personal site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,"Times New Roman",serif;overflow-x:clip}
 a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:3px}
 a:hover{color:var(--red)}
-a:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 .wrap{max-width:760px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left,0px))}
 header{border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:5;background:var(--bg)}
 .brand{display:flex;align-items:center;gap:12px}
@@ -36,9 +36,6 @@ h2 .n,h3 .n{color:var(--red);margin-right:10px;font-weight:400}
 h3{font-size:18px;font-weight:600;margin:28px 0 8px}
 p{margin:0 0 14px}
 .lede{font-size:19px;color:var(--mute);margin-bottom:28px}
-.thm{border-left:2px solid var(--ink);padding:2px 0 2px 18px;margin:20px 0}
-.thm b{font-weight:600}.thm i{color:var(--mute)}
-.qed{float:right;color:var(--mute)}
 figure{margin:28px 0 8px}
 .plate{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:14px}
 canvas{display:block;width:100%;height:clamp(220px,42vw,380px)}
@@ -50,30 +47,21 @@ canvas{display:block;width:100%;height:clamp(220px,42vw,380px)}
 .tk{position:absolute;left:52px;width:9px;height:1px;background:var(--mute)}
 .yr{position:absolute;left:0;width:44px;text-align:right;transform:translateY(-50%);font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .dot{position:absolute;left:56.5px;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--mute);background:var(--bg);transform:translate(-50%,-50%);transition:background .25s,border-color .25s}
-.dot.done{border-color:var(--ink)}.dot.miss{border-color:var(--red)}
-.dot.lit{background:var(--ink)}.dot.miss.lit{background:var(--red)}
+.dot.done{border-color:var(--ink)}
+.dot.lit{background:var(--ink)}
 .nlb svg{position:absolute;inset:0;overflow:visible;pointer-events:none}
 .lb{position:absolute;left:92px;right:0;display:flex;flex-direction:column;line-height:1.45}
 .lb small{font-size:13px;color:var(--mute);margin-top:2px}
 .lb.plan>span{color:var(--mute)}
-.open{display:flex;align-items:baseline;gap:12px;color:var(--mute);margin-top:12px}
-.open i{display:inline-block;width:.6em;height:.6em;border:1px solid currentColor}
 @media(prefers-reduced-motion:reduce){.dot{transition:none}}
 figcaption{font-size:14px;color:var(--mute);margin-top:10px}
-figcaption b{color:var(--ink);font-weight:600}
 dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:8px 18px;margin:0}
 dt{color:var(--mute);font-style:italic}dd{margin:0}
-details{margin:6px 0 18px;font-size:15px;color:var(--mute)}
-summary{cursor:pointer;color:var(--blue);list-style:none;padding:6px 0;width:max-content}
-summary::-webkit-details-marker{display:none}
-summary::before{content:"+ Note"}details[open] summary::before{content:"− Note"}
-details p{border-left:1px dashed var(--rule);padding-left:14px}
 .list{list-style:none;padding:0;margin:0}
 .list li{padding:14px 0;border-top:1px solid var(--rule)}
 .list li:last-child{border-bottom:1px solid var(--rule)}
 .list .t{font-weight:600}.list .d{color:var(--mute);font-size:15px;display:block}
 .list .y{float:right;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;margin-left:12px}
-.sample{font-size:13px;color:var(--mute);font-style:italic;margin-top:8px}
 blockquote{margin:56px 0 0;padding:0;font-style:italic;font-size:19px;line-height:1.5}
 blockquote cite{display:block;font-style:normal;font-size:14px;color:var(--mute);margin-top:8px}
 .contact{display:flex;flex-wrap:wrap;gap:10px 28px;padding:0;list-style:none}
@@ -87,15 +75,13 @@ footer .wrap{padding-block:22px;font-size:14px;color:var(--mute);display:flex;fl
 <body>
 <header><div class="wrap">
   <div class="brand"><canvas id="mini" aria-hidden="true"></canvas><a class="mark" href="#top">hanz.espinosa</a></div>
-  <nav aria-label="Sections"><a href="#about">§1 About</a><span>·</span><a href="#timeline">§2 Timeline</a><span>·</span><a href="#research">§3 Research</a><span>·</span><a href="#projects">§4 Projects</a><span>·</span><a href="#notes">§5 Notes</a><span>·</span><a href="#contact">§6 Contact</a></nav>
+  <nav aria-label="Sections"><a href="#about">§1 About</a><span>·</span><a href="#research">§2 Research</a><span>·</span><a href="#notes">§3 Notes</a></nav>
 </div></header>
 
 <main class="wrap">
 <section class="tab" id="top">
   <h1>Hanz Espinosa</h1>
   <p class="lede">Student at Ateneo de Manila University. I build things and write down what I learn.</p>
-
-  <div class="thm"><b>Theorem 0.</b> Small things, done every day, add up to something large.<br><i>Proof.</i> In progress. <span class="qed">∎?</span></div>
 
   <figure>
     <div class="plate">
@@ -115,50 +101,29 @@ footer .wrap{padding-block:22px;font-size:14px;color:var(--mute);display:flex;fl
     <dt>School</dt><dd>Ateneo de Manila University</dd>
     <dt>Based in</dt><dd>Manila, Philippines</dd>
     <dt>Studying</dt><dd>BS Applied Mathematics / Master in Data Science (BS AMDSc)</dd>
-    <dt>Interested in</dt><dd>Three or four things you think about the most</dd>
   </dl>
 
-  <h3><span class="n">1.2</span>In plain words</h3>
-  <p>This is where a few short paragraphs about you go, in your own voice. What you are working on right now, what got you into it, and what you would like to be doing in a few years.</p>
-  <p>Keep it honest and a little personal. The best homepages read like a person talking, not a résumé.</p>
-  <details><summary></summary><p>Notes like this one open and close. Use them for side comments, footnotes, or the longer version of a story.</p></details>
-
-</section>
-
-<section class="tab" id="timeline">
-  <h2><span class="n">§2</span>Timeline</h2>
+  <h3><span class="n">1.2</span>Timeline</h3>
   <figure id="nl"><figcaption id="nlc"></figcaption><div class="nlb" id="nlb"></div></figure>
-  <p class="open"><i role="img" aria-label="Proof not finished"></i><span id="nlo"></span></p>
 
+  <h3><span class="n">1.3</span>Contact</h3>
+  <ul class="contact">
+    <li><small>Email</small><a href="mailto:hanz.gabriel.espinosa@student.ateneo.edu">hanz.gabriel.espinosa@student.ateneo.edu</a></li>
+    <li><small>GitHub</small><a href="https://github.com/hanzespinosa" target="_blank" rel="noopener">github.com/hanzespinosa</a></li>
+    <li><small>LinkedIn</small><a href="https://www.linkedin.com/in/hanzespinosa" target="_blank" rel="noopener">linkedin.com/in/hanzespinosa</a></li>
+  </ul>
 </section>
 
 <section class="tab" id="research">
-  <h2><span class="n">§3</span>Research</h2>
+  <h2><span class="n">§2</span>Research</h2>
   <ul class="list" id="rs"></ul>
 
 </section>
 
-<section class="tab" id="projects">
-  <h2><span class="n">§4</span>Projects</h2>
-  <ul class="list" id="pj"></ul>
-  <p class="sample">Sample projects. Replace them with your own work and links.</p>
-
-</section>
-
 <section class="tab" id="notes">
-  <h2><span class="n">§5</span>Notes and posts</h2>
+  <h2><span class="n">§3</span>Notes</h2>
   <ul class="list" id="nt"></ul>
-  <p class="sample">Sample post titles.</p>
 
-</section>
-
-<section class="tab" id="contact">
-  <h2><span class="n">§6</span>Contact</h2>
-  <ul class="contact">
-    <li><small>Email</small><span>you@example.com</span></li>
-    <li><small>GitHub</small><a href="https://github.com/" target="_blank" rel="noopener">github.com/your-handle</a></li>
-    <li><small>LinkedIn</small><a href="https://www.linkedin.com/" target="_blank" rel="noopener">linkedin.com/in/your-handle</a></li>
-  </ul>
 </section>
 </main>
 <script>
@@ -176,17 +141,16 @@ addEventListener('hashchange',show);show();
 }
 </script>
 
-<footer><div class="wrap"><span>© 2026 Hanz Espinosa</span><span>Typeset in Literata. Proof in progress.</span></div></footer>
+<footer><div class="wrap"><span>© 2026 Hanz Espinosa</span><span>Typeset in Literata</span></div></footer>
 
 <script>
 {
-// Timeline: [year, month (0 = year only), lines of text, done | miss | plan]
+// Timeline: [year, month (0 = year only), lines of text, done | plan]
 const Y0=2026,Y1=2031,PX=110;
 const tl=[
   [2026,6,['<a href="#research">Paper: friction and Newton’s Second Law</a>',"DLSU Senior High School Research Congress"],"done"],
   [2026,6,['<a href="#research">Paper: generative AI in Filipino student subreddits</a>',"DLSU Research Congress"],"done"],
   [2026,12,['<a href="#research">Paper: AI tensions in Filipino student subreddits</a>',"ICCE 2026, Christchurch"],"done"],
-  [2026,12,["Made this website"],"done"],
   [2030,0,["Graduate with a BS in Applied Mathematics","Ateneo de Manila University"],"plan"],
   [2031,0,["Master in Data Science","Ateneo de Manila University"],"plan"]
 ];
@@ -205,18 +169,10 @@ const rs=[
    "DLSU Senior High School Research Congress Conference Proceedings, Vol. 6","2026",
    "https://animorepository.dlsu.edu.ph/dlsushsresconproceedings/vol6/iss5/2/"]
 ];
-const pj=[
-  ["Project one","One line on what it is and what you learned building it.","2026","#"],
-  ["Project two","A class project, a hackathon entry, or a side thing.","2025","#"],
-  ["Project three","Anything you made that you would show a friend.","2024","#"]
-];
-const nt=[
-  ["What I learned this semester","2026"],
-  ["Notes on a book I keep rereading","2025"]
-];
+// Notes: [title, year]
+const nt=[];
 {
 const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const WORD={done:'proved',miss:'not yet',plan:'planned'};
 const box=document.getElementById('nlb'),now=new Date();
 const tNow=now.getFullYear()+now.getMonth()/12-Y0;
 const ty=([y,m])=>(y+(m?(m-1)/12:0)-Y0)*PX;
@@ -225,10 +181,9 @@ box.innerHTML='<div class="ax"></div><div class="fill" id="nlf"></div>'+
   yrs.map(y=>`<span class="tk" style="top:${(y-Y0)*PX}px"></span><span class="yr" style="top:${(y-Y0)*PX}px">${y}</span>`).join('')+
   '<svg id="nls"></svg>'+
   tl.map(e=>`<span class="dot ${e[3]}" style="top:${ty(e)}px"></span>`).join('')+
-  tl.map(e=>`<div class="lb ${e[3]}">${e[2].map(l=>`<span>${l}</span>`).join('')}<small>${e[1]?MO[e[1]-1]+' ':''}${e[0]} · ${WORD[e[3]]}</small></div>`).join('');
+  tl.map(e=>`<div class="lb ${e[3]}">${e[2].map(l=>`<span>${l}</span>`).join('')}<small>${e[1]?MO[e[1]-1]+' ':''}${e[0]}</small></div>`).join('');
 document.getElementById('nlc').textContent=`${Y0} to ${Y1}`;
-document.getElementById('nlo').textContent=`Proof not finished. Check back in ${Y1}.`;
-document.getElementById('nl').setAttribute('aria-label','Number line from '+Y0+' to '+Y1+'. '+tl.map(e=>e[2].join(', ').replace(/<[^>]+>/g,'')+', '+(e[1]?MO[e[1]-1]+' ':'')+e[0]+': '+WORD[e[3]]).join('. '));
+document.getElementById('nl').setAttribute('aria-label','Number line from '+Y0+' to '+Y1+'. '+tl.map(e=>e[2].join(', ').replace(/<[^>]+>/g,'')+', '+(e[1]?MO[e[1]-1]+' ':'')+e[0]).join('. '));
 const lbs=[...box.querySelectorAll('.lb')],dots=[...box.querySelectorAll('.dot')],svg=document.getElementById('nls'),fill=document.getElementById('nlf');
 function lay(){
   let floor=-Infinity,html='';
@@ -256,8 +211,7 @@ document.getElementById('rs').innerHTML=rs.map(([t,a,v,y,u,from])=>{
   const day=from&&new Date(from+'T00:00'),wait=day&&Date.now()<day;
   return `<li><span class="y">${y}</span>${wait?`<span class="t">${t}</span>`:`<a class="t" href="${u}" target="_blank" rel="noopener">${t}</a>`}<span class="d">${a}</span><span class="d"><i>${v}</i>${wait?` · link available ${day.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}`:''}</span></li>`;
 }).join('');
-document.getElementById('pj').innerHTML=pj.map(([t,d,y,u])=>`<li><span class="y">${y}</span>${u==="#"?`<span class="t">${t}</span>`:`<a class="t" href="${u}" target="_blank" rel="noopener">${t}</a>`}<span class="d">${d}</span></li>`).join('');
-document.getElementById('nt').innerHTML=nt.map(([t,y])=>`<li><span class="y">${y}</span><span class="t">${t}</span></li>`).join('');
+document.getElementById('nt').innerHTML=nt.length?nt.map(([t,y])=>`<li><span class="y">${y}</span><span class="t">${t}</span></li>`).join(''):'<li><span class="d">First note coming soon.</span></li>';
 
 const cv=document.getElementById('hg'),ctx=cv.getContext('2d');
 const $=i=>document.getElementById(i);
