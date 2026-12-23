@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8e6e1);--mute:light-dark(#5b606b,#9aa0aa);--rule:light-dark(#dcdde0,#2a2f38);--red:light-dark(#c1121f,#ff5a63);--panel:light-dark(#f4f5f7,#161a21);--glow:light-dark(rgb(16 19 26/.4),rgb(255 255 255/.8))}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8e6e1);--mute:light-dark(#5b606b,#9aa0aa);--rule:light-dark(#dcdde0,#2a2f38);--red:light-dark(#c1121f,#ff5a63);--panel:light-dark(#f4f5f7,#161a21);--glow:light-dark(rgb(16 19 26/.18),rgb(255 255 255/.28))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,"Times New Roman",serif;overflow-x:clip}
@@ -46,13 +46,13 @@ canvas{display:block;width:100%;height:clamp(220px,42vw,380px)}
 #nl>figcaption{margin:0 0 22px}
 .nlb{position:relative}
 .ax,.fill{position:absolute;left:56px;top:0;width:1px;background:var(--rule)}
-.fill{background:var(--ink);height:0;box-shadow:0 0 10px 1px var(--glow)}
-.fill::after{content:"";position:absolute;left:50%;bottom:0;width:5px;height:5px;border-radius:50%;background:var(--ink);transform:translate(-50%,50%);box-shadow:0 0 14px 4px var(--glow)}
+.fill{background:var(--ink);height:0;box-shadow:0 0 6px var(--glow)}
+.fill::after{content:"";position:absolute;left:50%;bottom:0;width:5px;height:5px;border-radius:50%;background:var(--ink);transform:translate(-50%,50%);box-shadow:0 0 8px 2px var(--glow)}
 .tk{position:absolute;left:52px;width:9px;height:1px;background:var(--mute)}
 .yr{position:absolute;left:0;width:44px;text-align:right;transform:translateY(-50%);font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .dot{position:absolute;left:56.5px;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--mute);background:var(--bg);transform:translate(-50%,-50%);transition:background .25s,border-color .25s,box-shadow .4s}
 .dot.done{border-color:var(--ink)}
-.dot.lit{background:var(--ink);box-shadow:0 0 12px 3px var(--glow)}
+.dot.lit{background:var(--ink);box-shadow:0 0 8px 1px var(--glow)}
 .nlb svg{position:absolute;inset:0;overflow:visible;pointer-events:none}
 .lb{position:absolute;left:92px;right:0;display:flex;flex-direction:column;line-height:1.45}
 .lb span+span{font-size:15px;color:var(--mute)}
