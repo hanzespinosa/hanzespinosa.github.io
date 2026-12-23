@@ -43,26 +43,22 @@ figure{margin:28px 0 28px}
 .plate{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:14px}
 canvas{display:block;width:100%;height:clamp(220px,42vw,380px)}
 #nl{margin:28px 0 0}
-#nl>figcaption{margin:0 0 48px}
+#nl>figcaption{margin:0 0 22px}
 .nlb{position:relative}
 .ax,.fill{position:absolute;left:56px;top:0;width:1px;background:var(--rule)}
 .fill{background:var(--ink);height:0;box-shadow:0 0 6px var(--glow)}
+.fill::after{content:"";position:absolute;left:50%;bottom:0;width:5px;height:5px;border-radius:50%;background:var(--ink);transform:translate(-50%,50%);box-shadow:0 0 8px 2px var(--glow)}
 .tk{position:absolute;left:52px;width:9px;height:1px;background:var(--mute)}
 .yr{position:absolute;left:0;width:44px;text-align:right;transform:translateY(-50%);font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .dot{position:absolute;left:56.5px;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--mute);background:var(--bg);transform:translate(-50%,-50%);transition:background .25s,border-color .25s,box-shadow .4s}
 .dot.done{border-color:var(--ink)}
 .dot.lit{background:var(--ink);box-shadow:0 0 8px 1px var(--glow)}
 .nlb svg{position:absolute;inset:0;overflow:visible;pointer-events:none}
-.nlb .ship{inset:auto;left:43.5px;top:0;width:26px;height:42px;z-index:1;filter:drop-shadow(0 0 5px var(--glow))}
-.ship .hull{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
-.ship .fin,.ship .flame{fill:var(--red)}
-.ship .flame{transform-origin:10px 12px;animation:burn .5s ease-in-out infinite alternate}
-@keyframes burn{from{transform:scaleY(.65);opacity:.6}to{transform:scaleY(1);opacity:.95}}
 .lb{position:absolute;left:92px;right:0;display:flex;flex-direction:column;line-height:1.45}
 .lb span+span{font-size:15px;color:var(--mute)}
 .lb small{font-size:13px;color:var(--mute);margin-top:2px}
 .lb.plan>span{color:var(--mute)}
-@media(prefers-reduced-motion:reduce){.dot{transition:none}.ship .flame{animation:none}}
+@media(prefers-reduced-motion:reduce){.dot{transition:none}}
 figcaption{font-size:14px;color:var(--mute);margin-top:10px}
 dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:8px 18px;margin:0}
 dt{color:var(--mute);font-style:italic}dd{margin:0}
@@ -195,12 +191,10 @@ box.innerHTML='<div class="ax"></div><div class="fill" id="nlf"></div>'+
   yrs.map(y=>`<span class="tk" style="top:${(y-Y0)*PX}px"></span><span class="yr" style="top:${(y-Y0)*PX}px">${y}</span>`).join('')+
   '<svg id="nls"></svg>'+
   tl.map(e=>`<span class="dot ${e[3]}" style="top:${ty(e)}px"></span>`).join('')+
-  tl.map(e=>`<div class="lb ${e[3]}">${e[2].map(l=>`<span>${l}</span>`).join('')}<small>${e[1]?MO[e[1]-1]+' ':''}${e[0]}</small></div>`).join('')+
-  // The rocket rides the tip of the line and stops at today.
-  '<svg class="ship" id="ship" viewBox="0 0 20 32" aria-hidden="true"><path class="flame" d="M6.8 12Q8 6 10 0Q12 6 13.2 12Z"/><path class="fin" d="M5.6 13 2 9v8l3.200 3.500zM14.400 13 18 9v8l-3.200 3.500z"/><path class="hull" d="M10 31C5.500 26.500 4.500 20 5.800 12h8.400C15.500 20 14.500 26.500 10 31z"/><circle class="fin" cx="10" cy="18.500" r="2"/></svg>';
+  tl.map(e=>`<div class="lb ${e[3]}">${e[2].map(l=>`<span>${l}</span>`).join('')}<small>${e[1]?MO[e[1]-1]+' ':''}${e[0]}</small></div>`).join('');
 document.getElementById('nlc').textContent=`${Y0} to ${Y1}`;
 document.getElementById('nl').setAttribute('aria-label','Number line from '+Y0+' to '+Y1+'. '+tl.map(e=>e[2].join(', ').replace(/<[^>]+>/g,'')+', '+(e[1]?MO[e[1]-1]+' ':'')+e[0]).join('. '));
-const lbs=[...box.querySelectorAll('.lb')],dots=[...box.querySelectorAll('.dot')],svg=document.getElementById('nls'),fill=document.getElementById('nlf'),ship=document.getElementById('ship');
+const lbs=[...box.querySelectorAll('.lb')],dots=[...box.querySelectorAll('.dot')],svg=document.getElementById('nls'),fill=document.getElementById('nlf');
 function lay(){
   let floor=-Infinity,html='';
   lbs.forEach((lb,i)=>{
@@ -217,7 +211,7 @@ const cap=Math.min(Y1-Y0,Math.max(0,tNow))*PX;
 function prog(){
   const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const h=rm?cap:Math.min(cap,Math.max(0,innerHeight*0.6-box.getBoundingClientRect().top));
-  fill.style.height=h+'px';fill.style.opacity=ship.style.opacity=h?1:0;ship.style.transform=`translateY(${h-42}px)`;
+  fill.style.height=h+'px';fill.style.opacity=h?1:0;
   dots.forEach((d,i)=>d.classList.toggle('lit',tl[i][3]!=='plan'&&ty(tl[i])<=h+0.5));
 }
 let lq=0;const nro=new ResizeObserver(()=>{if(!lq)lq=requestAnimationFrame(()=>{lq=0;lay()})});nro.observe(box);lbs.forEach(l=>nro.observe(l));addEventListener('hashchange',lay);
