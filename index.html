@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hanz Espinosa</title>
-<meta name="claude:search" content="A personal homepage typeset like a mathematics paper, with numbered § sections, a theorem-and-proof introduction, a vertical number-line timeline whose dots light up as you scroll, and an animated Fourier-series figure where a chain of spinning circles draws the name Hanz once, with a slider for the number of circles, and a small copy in the sticky header that writes itself out as you scroll. It lists an about section, a timeline, projects, notes and contact links in a single quiet column. Similar to an academic personal site or a LaTeX-style portfolio.">
+<meta name="claude:search" content="A personal homepage typeset like a mathematics paper, with numbered § sections, a theorem-and-proof introduction, a vertical number-line timeline whose dots light up as you scroll, and an animated Fourier-series figure where a chain of spinning circles draws the name Hanz once, with a slider for the number of circles, and a small copy in the sticky header that writes itself out as you scroll. It lists an about section, a timeline, research papers, projects, notes and contact links in a single quiet column. Similar to an academic personal site or a LaTeX-style portfolio.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
@@ -89,7 +89,7 @@ footer .wrap{padding-block:22px;font-size:14px;color:var(--mute);display:flex;fl
 <body>
 <header><div class="wrap">
   <div class="brand"><canvas id="mini" aria-hidden="true"></canvas><a class="mark" href="#top">hanz.espinosa</a></div>
-  <nav aria-label="Sections"><a href="#about">§1 About</a><span>·</span><a href="#timeline">§2 Timeline</a><span>·</span><a href="#projects">§3 Projects</a><span>·</span><a href="#notes">§4 Notes</a><span>·</span><a href="#contact">§5 Contact</a></nav>
+  <nav aria-label="Sections"><a href="#about">§1 About</a><span>·</span><a href="#timeline">§2 Timeline</a><span>·</span><a href="#research">§3 Research</a><span>·</span><a href="#projects">§4 Projects</a><span>·</span><a href="#notes">§5 Notes</a><span>·</span><a href="#contact">§6 Contact</a></nav>
 </div></header>
 
 <main class="wrap" id="top">
@@ -128,15 +128,18 @@ footer .wrap{padding-block:22px;font-size:14px;color:var(--mute);display:flex;fl
   <p class="open"><i role="img" aria-label="Proof not finished"></i><span id="nlo"></span></p>
   <p class="sample">Sample timeline entries. Replace them with your own dates.</p>
 
-  <h2 id="projects"><span class="n">§3</span>Projects</h2>
+  <h2 id="research"><span class="n">§3</span>Research</h2>
+  <ul class="list" id="rs"></ul>
+
+  <h2 id="projects"><span class="n">§4</span>Projects</h2>
   <ul class="list" id="pj"></ul>
   <p class="sample">Sample projects. Replace them with your own work and links.</p>
 
-  <h2 id="notes"><span class="n">§4</span>Notes and posts</h2>
+  <h2 id="notes"><span class="n">§5</span>Notes and posts</h2>
   <ul class="list" id="nt"></ul>
   <p class="sample">Sample post titles.</p>
 
-  <h2 id="contact"><span class="n">§5</span>Contact</h2>
+  <h2 id="contact"><span class="n">§6</span>Contact</h2>
   <ul class="contact">
     <li><small>Email</small><span>you@example.com</span></li>
     <li><small>GitHub</small><a href="https://github.com/">github.com/your-handle</a></li>
@@ -162,6 +165,21 @@ const tl=[
   [2027,5,["Graduate from Ateneo"],"plan"],
   [2027,9,["Next step: work or grad school"],"plan"],
   [Y1,0,["End of proof"],"plan"]
+];
+// Research: [title, authors, venue, year, link, date the link goes live (optional)]
+const rs=[
+  ["A Distributed Community of Inquiry Perspective of AI-Educational Tensions in Filipino Student-Centered Subreddits",
+   "Hanz Gabriel Espinosa, Yuri Agustine Barroga, Michaela Elaine Valenzuela, Reese Anne San Pascual, Avy Gabrielle Pareja, Raphael Gonda, Ryan Ebardo",
+   "34th International Conference on Computers in Education (ICCE 2026)","2026",
+   "https://icce2026.csse.canterbury.ac.nz/proceedings/","2027-01-05"],
+  ["A Longitudinal Topic Modeling Analysis of the Thematic Salience and Structural Discourse from Filipino Student-Centered Reddit Communities on Generative AI in Education",
+   "Hanz Gabriel L. Espinosa, Yuri Agustine B. Barroga, Michaela Elaine Valenzuela, Reese Anne S. San Pascual, Avy Gabrielle D.C. Pareja, Ryan A. Ebardo",
+   "DLSU Research Congress, Vol. 14","2026",
+   "https://animorepository.dlsu.edu.ph/researchcongress/vol14/iss7/2/"],
+  ["Challenging the Constant: A Video-Analysis of Frictionless Assumptions Towards Validating Newton's Second Law",
+   "Hanz Gabriel L. Espinosa, Josh Caleb B. Aggabao, Kassandra Claveria Calauad, Daniel Caleb Arquiza",
+   "DLSU Senior High School Research Congress Conference Proceedings, Vol. 6","2026",
+   "https://animorepository.dlsu.edu.ph/dlsushsresconproceedings/vol6/iss5/2/"]
 ];
 const pj=[
   ["Project one","One line on what it is and what you learned building it.","2026","#"],
@@ -210,8 +228,16 @@ function prog(){
 const nro=new ResizeObserver(lay);nro.observe(box);
 let nq=0;addEventListener('scroll',()=>{if(!nq)nq=requestAnimationFrame(()=>{nq=0;prog()})},{passive:true});
 }
+document.getElementById('rs').innerHTML=rs.map(([t,a,v,y,u,from])=>{
+  const day=from&&new Date(from+'T00:00'),wait=day&&Date.now()<day;
+  return `<li><span class="y">${y}</span>${wait?`<span class="t">${t}</span>`:`<a class="t" href="${u}">${t}</a>`}<span class="d">${a}</span><span class="d"><i>${v}</i>${wait?` · link available ${day.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}`:''}</span></li>`;
+}).join('');
 document.getElementById('pj').innerHTML=pj.map(([t,d,y,u])=>`<li><span class="y">${y}</span><a class="t" href="${u}">${t}</a><span class="d">${d}</span></li>`).join('');
 document.getElementById('nt').innerHTML=nt.map(([t,y])=>`<li><span class="y">${y}</span><span class="t">${t}</span></li>`).join('');
+
+// Keep section links clear of the sticky header, whatever height it wraps to.
+const hd=document.querySelector('header');
+new ResizeObserver(()=>{document.documentElement.style.scrollPaddingTop=hd.offsetHeight+16+'px'}).observe(hd);
 
 const cv=document.getElementById('hg'),ctx=cv.getContext('2d');
 const $=i=>document.getElementById(i);
