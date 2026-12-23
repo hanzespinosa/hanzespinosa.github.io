@@ -335,5 +335,17 @@ addEventListener('resize',mini);addEventListener('hashchange',mini);
 mini();
 }
 </script>
+<script>
+// View counts (GoatCounter): each tab is counted as its own page.
+{
+const tab=()=>document.querySelector('.tab.on').id;
+window.goatcounter={
+  path:p=>tab()==='top'?p:p+'#'+tab(),
+  title:()=>tab()==='top'?'Home':tab()[0].toUpperCase()+tab().slice(1)
+};
+addEventListener('hashchange',()=>window.goatcounter.count?.({referrer:''}));
+}
+</script>
+<script data-goatcounter="https://sleepysheep27.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
