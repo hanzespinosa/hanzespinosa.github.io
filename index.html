@@ -7,7 +7,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="favicon.png">
-<meta name="claude:search" content="A personal homepage with numbered § sections, each in its own tab: about (with a vertical number-line timeline and contact links), research papers, and notes. The home tab has an animated Fourier-series drawing where a chain of 18 spinning circles writes the name Hanz. Similar to an academic personal site.">
+<meta name="claude:search" content="A personal homepage with a main page holding short personal details, a vertical number-line timeline and contact links, plus separate § tabs for research papers and notes. The main page has an animated Fourier-series drawing where a chain of 18 spinning circles writes the name Hanz. Similar to an academic personal site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
@@ -39,7 +39,7 @@ h2 .n,h3 .n{color:var(--red);margin-right:10px;font-weight:400}
 h3{font-size:18px;font-weight:600;margin:28px 0 8px}
 p{margin:0 0 14px}
 .lede{font-size:19px;color:var(--mute);margin-bottom:28px}
-figure{margin:28px 0 8px}
+figure{margin:28px 0 28px}
 .plate{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:14px}
 canvas{display:block;width:100%;height:clamp(220px,42vw,380px)}
 #nl{margin:28px 0 0}
@@ -78,7 +78,7 @@ footer .wrap{padding-block:22px;font-size:14px;color:var(--mute);display:flex;fl
 <body>
 <header><div class="wrap">
   <div class="brand"><canvas id="mini" aria-hidden="true"></canvas><a class="mark" href="#top">hanz.espinosa</a></div>
-  <nav aria-label="Sections"><a href="#about">§1 About</a><span>·</span><a href="#research">§2 Research</a><span>·</span><a href="#notes">§3 Notes</a></nav>
+  <nav aria-label="Sections"><a href="#research">§1 Research</a><span>·</span><a href="#notes">§2 Notes</a></nav>
 </div></header>
 
 <main class="wrap">
@@ -93,12 +93,6 @@ footer .wrap{padding-block:22px;font-size:14px;color:var(--mute);display:flex;fl
   </figure>
 
 
-  <blockquote>“What I cannot create, I do not understand.”<cite>Richard Feynman, written on his blackboard at the time of his death</cite></blockquote>
-</section>
-
-<section class="tab" id="about">
-  <h2><span class="n">§1</span>About</h2>
-  <h3><span class="n">1.1</span>Definitions</h3>
   <dl>
     <dt>Name</dt><dd>Hanz Gabriel Espinosa</dd>
     <dt>School</dt><dd>Ateneo de Manila University</dd>
@@ -106,25 +100,27 @@ footer .wrap{padding-block:22px;font-size:14px;color:var(--mute);display:flex;fl
     <dt>Studying</dt><dd>BS Applied Mathematics / Master in Data Science (BS AMDSc)</dd>
   </dl>
 
-  <h3><span class="n">1.2</span>Timeline</h3>
+  <h2>Timeline</h2>
   <figure id="nl"><figcaption id="nlc"></figcaption><div class="nlb" id="nlb"></div></figure>
 
-  <h3><span class="n">1.3</span>Contact</h3>
+  <h2>Contact</h2>
   <ul class="contact">
     <li><small>Email</small><a href="mailto:hanz.gabriel.espinosa@student.ateneo.edu">hanz.gabriel.espinosa@student.ateneo.edu</a></li>
     <li><small>GitHub</small><a href="https://github.com/hanzespinosa" target="_blank" rel="noopener">github.com/hanzespinosa</a></li>
     <li><small>LinkedIn</small><a href="https://www.linkedin.com/in/hanzespinosa" target="_blank" rel="noopener">linkedin.com/in/hanzespinosa</a></li>
   </ul>
+
+  <blockquote>“What I cannot create, I do not understand.”<cite>Richard Feynman, written on his blackboard at the time of his death</cite></blockquote>
 </section>
 
 <section class="tab" id="research">
-  <h2><span class="n">§2</span>Research</h2>
+  <h2><span class="n">§1</span>Research</h2>
   <ul class="list" id="rs"></ul>
 
 </section>
 
 <section class="tab" id="notes">
-  <h2><span class="n">§3</span>Notes</h2>
+  <h2><span class="n">§2</span>Notes</h2>
   <ul class="list" id="nt"></ul>
 
 </section>
