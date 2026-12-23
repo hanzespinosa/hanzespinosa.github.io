@@ -164,12 +164,12 @@ const isLive=p=>!p[5]||Date.now()>=new Date(p[5]+'T00:00');
 const paper=(p,name)=>`<a href="${isLive(p)?p[4]+'" target="_blank" rel="noopener':'#research'}">Paper: ${name}</a>`;
 
 // Timeline: [year, month (0 = year only), lines of text, done | plan]
-const Y0=2022,Y1=2031,PX=110;
+const Y0=2021,Y1=2031,PX=110;
 const tl=[
-  [2022,0,["Post-pandemic","Took math seriously"],"done"],
-  [2022,8,["Engineering Mathematics Elective","Chased more math"],"done"],
-  [2023,2,["STAP for Math","Taught circle theorems and their proofs :)"],"done"],
-  [2024,8,["Accepted into DLSU STEM","Wanted to study CS"],"done"],
+  [2021,0,["Post-pandemic","Took math seriously"],"done"],
+  [2021,8,["Engineering Mathematics Elective","Chased more math"],"done"],
+  [2022,2,["STAP for Math","Taught circle theorems and their proofs :)"],"done"],
+  [2023,8,["Accepted into DLSU STEM","Wanted to study CS"],"done"],
   [2026,4,["Accepted into ADMU AMDSc","Dropped pure math at DLSU"],"done"],
   [2026,6,[paper(rs[2],"Tracking Newton’s 2nd Law"),"DLSU Senior High School Research Congress"],"done"],
   [2026,6,[paper(rs[1],"Topic modeling Filipino student subreddits"),"DLSU Research Congress"],"done"],
