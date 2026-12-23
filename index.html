@@ -18,7 +18,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,"Times New Roman",serif;overflow-x:clip}
 a{color:inherit;text-decoration:none;text-decoration-thickness:1px;text-underline-offset:3px}
 a:hover{color:var(--red);text-decoration:underline}
-a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 .wrap{max-width:760px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left,0px))}
 header{border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:5;background:var(--bg)}
 .brand{display:flex;align-items:center;gap:12px}
@@ -68,6 +68,12 @@ dt{color:var(--mute);font-style:italic}dd{margin:0}
 .list .yh{border:0;padding:0 0 10px;color:var(--mute);font-variant-numeric:tabular-nums}
 .list .t{font-weight:600}.list .d{color:var(--mute);font-size:15px;display:block}
 .list .y{float:right;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;margin-left:12px}
+summary{cursor:pointer;list-style:none;position:relative;padding-right:28px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:4px;top:0;color:var(--mute)}
+details[open]>summary::after{content:"−"}
+summary:hover .t{color:var(--red)}
+details p{margin:14px 0 0}
 hr{border:0;border-top:1px solid var(--rule);margin:40px 0 24px}
 .contact{display:flex;flex-wrap:wrap;gap:10px 28px;padding:0;list-style:none}
 .contact li{display:flex;flex-direction:column}
@@ -177,8 +183,15 @@ const tl=[
   [2030,0,["Graduate with a BS in Applied Mathematics","Ateneo de Manila University"],"plan"],
   [2031,0,["Master in Data Science","Ateneo de Manila University"],"plan"]
 ];
-// Notes: [title, year]
-const nt=[];
+// Notes, newest first: [title, date, paragraphs]
+const nt=[
+  ["Reflections on my first semester","December 2026",[
+    "For a while I thought I was going into pure math at DLSU. Before that, I wanted to study CS. Then in April I got into AMDSc at Ateneo, so I dropped the pure math plan and came here.",
+    "Applied math and data science sits somewhere between the two.",
+    "This was also the semester our paper on AI in Filipino student subreddits was part of ICCE 2026, written with six co-authors.",
+    "I ended it by making this website, so I have somewhere to write down what I learn. This is the first note."
+  ]]
+];
 {
 const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const box=document.getElementById('nlb'),now=new Date();
@@ -219,7 +232,7 @@ document.getElementById('rs').innerHTML=rs.map((p,i)=>{
   const [t,a,v,y,u,from]=p,wait=!isLive(p),day=from&&new Date(from+'T00:00');
   return (i&&rs[i-1][3]===y?'':`<li class="yh">${y}</li>`)+`<li>${wait?`<span class="t">${t}</span>`:`<a class="t" href="${u}" target="_blank" rel="noopener">${t}</a>`}<span class="d">${a}</span><span class="d"><i>${v}</i>${wait?` · link available ${day.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}`:''}</span></li>`;
 }).join('');
-document.getElementById('nt').innerHTML=nt.length?nt.map(([t,y])=>`<li><span class="y">${y}</span><span class="t">${t}</span></li>`).join(''):'<li><span class="d">First note coming soon.</span></li>';
+document.getElementById('nt').innerHTML=nt.map(([t,d,ps],i)=>`<li><details${i?'':' open'}><summary><span class="t">${t}</span><span class="d">${d}</span></summary>${ps.map(x=>`<p>${x}</p>`).join('')}</details></li>`).join('');
 
 const cv=document.getElementById('hg'),ctx=cv.getContext('2d');
 const $=i=>document.getElementById(i);
