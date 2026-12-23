@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hanz Espinosa</title>
-<meta name="claude:search" content="A personal homepage typeset like a mathematics paper, with numbered § sections, a theorem-and-proof introduction, a vertical number-line timeline whose dots light up as you scroll, and an animated Fourier-series figure where a chain of spinning circles draws the name Hanz once, with a slider for the number of circles, and a small copy in the sticky header that writes itself out as you scroll. It lists an about section, a timeline, research papers, projects, notes and contact links in a single quiet column. Similar to an academic personal site or a LaTeX-style portfolio.">
+<meta name="claude:search" content="A personal homepage typeset like a mathematics paper, with each numbered § section in its own tab: about, a vertical number-line timeline, research papers, projects, notes and contact. The home tab has a theorem-and-proof introduction and an animated Fourier-series drawing where a chain of 18 spinning circles writes the name Hanz. Similar to an academic personal site or a LaTeX-style portfolio.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
@@ -12,11 +12,10 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8e6e1);--mute:light-dark(#5b606b,#9aa0aa);--rule:light-dark(#dcdde0,#2a2f38);--red:light-dark(#c1121f,#ff5a63);--blue:light-dark(#0b4f8a,#6fb2f0);--panel:light-dark(#f4f5f7,#161a21)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:80px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,"Times New Roman",serif;overflow-x:clip}
 a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:3px}
 a:hover{color:var(--red)}
-a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 .wrap{max-width:760px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left,0px))}
 header{border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:5;background:var(--bg)}
 .brand{display:flex;align-items:center;gap:12px}
@@ -26,6 +25,10 @@ header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justi
 nav{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px}
 nav a{color:var(--mute);text-decoration:none;padding:6px 0}
 nav a:hover{color:var(--ink)}
+nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--red)}
+.js .tab{display:none}.js .tab.on{display:block}
+.tab{scroll-margin-top:100vh}
+.tab>h2:first-child{margin-top:48px}
 nav span{color:var(--rule)}
 h1{font-size:clamp(34px,6vw,50px);line-height:1.05;font-weight:600;margin:48px 0 8px;letter-spacing:-.01em}
 h2{font-size:24px;font-weight:600;margin:64px 0 16px;line-height:1.2}
@@ -39,11 +42,6 @@ p{margin:0 0 14px}
 figure{margin:28px 0 8px}
 .plate{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:14px}
 canvas{display:block;width:100%;height:clamp(220px,42vw,380px)}
-.ctl.one{grid-template-columns:minmax(0,1fr);max-width:320px}
-.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 18px;margin-top:12px;font-size:14px;color:var(--mute)}
-.ctl label{display:flex;flex-direction:column;gap:2px}
-.ctl output{color:var(--ink);font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
 #nl{margin:28px 0 0}
 #nl>figcaption{margin:0 0 22px}
 .nlb{position:relative}
@@ -83,7 +81,7 @@ blockquote cite{display:block;font-style:normal;font-size:14px;color:var(--mute)
 .contact small{color:var(--mute);font-size:13px}
 footer{margin-top:72px;border-top:1px solid var(--rule)}
 footer .wrap{padding-block:22px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
-@media(max-width:560px){.ctl{grid-template-columns:minmax(0,1fr)}dl{grid-template-columns:minmax(0,1fr);gap:0 0}dd{margin-bottom:10px}}
+@media(max-width:560px){dl{grid-template-columns:minmax(0,1fr);gap:0 0}dd{margin-bottom:10px}}
 </style>
 </head>
 <body>
@@ -92,7 +90,8 @@ footer .wrap{padding-block:22px;font-size:14px;color:var(--mute);display:flex;fl
   <nav aria-label="Sections"><a href="#about">§1 About</a><span>·</span><a href="#timeline">§2 Timeline</a><span>·</span><a href="#research">§3 Research</a><span>·</span><a href="#projects">§4 Projects</a><span>·</span><a href="#notes">§5 Notes</a><span>·</span><a href="#contact">§6 Contact</a></nav>
 </div></header>
 
-<main class="wrap" id="top">
+<main class="wrap">
+<section class="tab" id="top">
   <h1>Hanz Espinosa</h1>
   <p class="lede">Student at Ateneo de Manila University. I build things and write down what I learn.</p>
 
@@ -101,20 +100,21 @@ footer .wrap{padding-block:22px;font-size:14px;color:var(--mute);display:flex;fl
   <figure>
     <div class="plate">
       <canvas id="hg" aria-label="Spinning circles tracing the name Hanz"></canvas>
-      <div class="ctl one">
-        <label for="nc">circles <output id="onc">80</output><input id="nc" type="range" min="2" max="300" step="1" value="80"></label>
-      </div>
     </div>
-    <figcaption><b>Figure 0.1.</b> “Hanz”, written as a Fourier series: a chain of spinning circles whose tip traces the name. Fewer circles give a rougher hand. As you scroll, the small copy at the top writes itself out with you.</figcaption>
   </figure>
 
-  <h2 id="about"><span class="n">§1</span>About</h2>
+
+  <blockquote>“What I cannot create, I do not understand.”<cite>Richard Feynman, written on his blackboard at the time of his death</cite></blockquote>
+</section>
+
+<section class="tab" id="about">
+  <h2><span class="n">§1</span>About</h2>
   <h3><span class="n">1.1</span>Definitions</h3>
   <dl>
     <dt>Name</dt><dd>Hanz Gabriel Espinosa</dd>
     <dt>School</dt><dd>Ateneo de Manila University</dd>
     <dt>Based in</dt><dd>Manila, Philippines</dd>
-    <dt>Studying</dt><dd>Your course and year go here</dd>
+    <dt>Studying</dt><dd>BS Applied Mathematics / Master in Data Science (BS AMDSc)</dd>
     <dt>Interested in</dt><dd>Three or four things you think about the most</dd>
   </dl>
 
@@ -123,48 +123,72 @@ footer .wrap{padding-block:22px;font-size:14px;color:var(--mute);display:flex;fl
   <p>Keep it honest and a little personal. The best homepages read like a person talking, not a résumé.</p>
   <details><summary></summary><p>Notes like this one open and close. Use them for side comments, footnotes, or the longer version of a story.</p></details>
 
-  <h2 id="timeline"><span class="n">§2</span>Timeline</h2>
+</section>
+
+<section class="tab" id="timeline">
+  <h2><span class="n">§2</span>Timeline</h2>
   <figure id="nl"><figcaption id="nlc"></figcaption><div class="nlb" id="nlb"></div></figure>
   <p class="open"><i role="img" aria-label="Proof not finished"></i><span id="nlo"></span></p>
-  <p class="sample">Sample timeline entries. Replace them with your own dates.</p>
 
-  <h2 id="research"><span class="n">§3</span>Research</h2>
+</section>
+
+<section class="tab" id="research">
+  <h2><span class="n">§3</span>Research</h2>
   <ul class="list" id="rs"></ul>
 
-  <h2 id="projects"><span class="n">§4</span>Projects</h2>
+</section>
+
+<section class="tab" id="projects">
+  <h2><span class="n">§4</span>Projects</h2>
   <ul class="list" id="pj"></ul>
   <p class="sample">Sample projects. Replace them with your own work and links.</p>
 
-  <h2 id="notes"><span class="n">§5</span>Notes and posts</h2>
+</section>
+
+<section class="tab" id="notes">
+  <h2><span class="n">§5</span>Notes and posts</h2>
   <ul class="list" id="nt"></ul>
   <p class="sample">Sample post titles.</p>
 
-  <h2 id="contact"><span class="n">§6</span>Contact</h2>
+</section>
+
+<section class="tab" id="contact">
+  <h2><span class="n">§6</span>Contact</h2>
   <ul class="contact">
     <li><small>Email</small><span>you@example.com</span></li>
-    <li><small>GitHub</small><a href="https://github.com/">github.com/your-handle</a></li>
-    <li><small>LinkedIn</small><a href="https://www.linkedin.com/">linkedin.com/in/your-handle</a></li>
+    <li><small>GitHub</small><a href="https://github.com/" target="_blank" rel="noopener">github.com/your-handle</a></li>
+    <li><small>LinkedIn</small><a href="https://www.linkedin.com/" target="_blank" rel="noopener">linkedin.com/in/your-handle</a></li>
   </ul>
-
-  <blockquote>“What I cannot create, I do not understand.”<cite>Richard Feynman, written on his blackboard at the time of his death</cite></blockquote>
+</section>
 </main>
+<script>
+// Each section is its own tab, picked by the #hash in the address.
+{
+const tabs=[...document.querySelectorAll('.tab')],links=[...document.querySelectorAll('nav a')];
+const show=()=>{
+  const on=tabs.find(t=>'#'+t.id===location.hash)||tabs[0];
+  tabs.forEach(t=>t.classList.toggle('on',t===on));
+  links.forEach(a=>a.hash==='#'+on.id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  scrollTo(0,0);
+};
+document.documentElement.classList.add('js');
+addEventListener('hashchange',show);show();
+}
+</script>
 
 <footer><div class="wrap"><span>© 2026 Hanz Espinosa</span><span>Typeset in Literata. Proof in progress.</span></div></footer>
 
 <script>
 {
 // Timeline: [year, month (0 = year only), lines of text, done | miss | plan]
-const Y0=2022,Y1=2030,PX=100;
+const Y0=2026,Y1=2031,PX=110;
 const tl=[
-  [2022,8,["Started at Ateneo de Manila University"],"done"],
-  [2023,3,["First hackathon","Did not place"],"miss"],
-  [2023,11,["Started building things on my own"],"done"],
-  [2024,10,["Second try: placed"],"done"],
-  [2025,6,["First project people actually used"],"done"],
+  [2026,6,['<a href="#research">Paper: friction and Newton’s Second Law</a>',"DLSU Senior High School Research Congress"],"done"],
+  [2026,6,['<a href="#research">Paper: generative AI in Filipino student subreddits</a>',"DLSU Research Congress"],"done"],
+  [2026,12,['<a href="#research">Paper: AI tensions in Filipino student subreddits</a>',"ICCE 2026, Christchurch"],"done"],
   [2026,12,["Made this website"],"done"],
-  [2027,5,["Graduate from Ateneo"],"plan"],
-  [2027,9,["Next step: work or grad school"],"plan"],
-  [Y1,0,["End of proof"],"plan"]
+  [2030,0,["Graduate with a BS in Applied Mathematics","Ateneo de Manila University"],"plan"],
+  [2031,0,["Master in Data Science","Ateneo de Manila University"],"plan"]
 ];
 // Research: [title, authors, venue, year, link, date the link goes live (optional)]
 const rs=[
@@ -204,7 +228,7 @@ box.innerHTML='<div class="ax"></div><div class="fill" id="nlf"></div>'+
   tl.map(e=>`<div class="lb ${e[3]}">${e[2].map(l=>`<span>${l}</span>`).join('')}<small>${e[1]?MO[e[1]-1]+' ':''}${e[0]} · ${WORD[e[3]]}</small></div>`).join('');
 document.getElementById('nlc').textContent=`${Y0} to ${Y1}`;
 document.getElementById('nlo').textContent=`Proof not finished. Check back in ${Y1}.`;
-document.getElementById('nl').setAttribute('aria-label','Number line from '+Y0+' to '+Y1+'. '+tl.map(e=>e[2].join(', ')+', '+(e[1]?MO[e[1]-1]+' ':'')+e[0]+': '+WORD[e[3]]).join('. '));
+document.getElementById('nl').setAttribute('aria-label','Number line from '+Y0+' to '+Y1+'. '+tl.map(e=>e[2].join(', ').replace(/<[^>]+>/g,'')+', '+(e[1]?MO[e[1]-1]+' ':'')+e[0]+': '+WORD[e[3]]).join('. '));
 const lbs=[...box.querySelectorAll('.lb')],dots=[...box.querySelectorAll('.dot')],svg=document.getElementById('nls'),fill=document.getElementById('nlf');
 function lay(){
   let floor=-Infinity,html='';
@@ -225,19 +249,15 @@ function prog(){
   fill.style.height=h+'px';
   dots.forEach((d,i)=>d.classList.toggle('lit',tl[i][3]!=='plan'&&ty(tl[i])<=h+0.5));
 }
-const nro=new ResizeObserver(lay);nro.observe(box);
+let lq=0;const nro=new ResizeObserver(()=>{if(!lq)lq=requestAnimationFrame(()=>{lq=0;lay()})});nro.observe(box);lbs.forEach(l=>nro.observe(l));addEventListener('hashchange',lay);
 let nq=0;addEventListener('scroll',()=>{if(!nq)nq=requestAnimationFrame(()=>{nq=0;prog()})},{passive:true});
 }
 document.getElementById('rs').innerHTML=rs.map(([t,a,v,y,u,from])=>{
   const day=from&&new Date(from+'T00:00'),wait=day&&Date.now()<day;
-  return `<li><span class="y">${y}</span>${wait?`<span class="t">${t}</span>`:`<a class="t" href="${u}">${t}</a>`}<span class="d">${a}</span><span class="d"><i>${v}</i>${wait?` · link available ${day.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}`:''}</span></li>`;
+  return `<li><span class="y">${y}</span>${wait?`<span class="t">${t}</span>`:`<a class="t" href="${u}" target="_blank" rel="noopener">${t}</a>`}<span class="d">${a}</span><span class="d"><i>${v}</i>${wait?` · link available ${day.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}`:''}</span></li>`;
 }).join('');
-document.getElementById('pj').innerHTML=pj.map(([t,d,y,u])=>`<li><span class="y">${y}</span><a class="t" href="${u}">${t}</a><span class="d">${d}</span></li>`).join('');
+document.getElementById('pj').innerHTML=pj.map(([t,d,y,u])=>`<li><span class="y">${y}</span>${u==="#"?`<span class="t">${t}</span>`:`<a class="t" href="${u}" target="_blank" rel="noopener">${t}</a>`}<span class="d">${d}</span></li>`).join('');
 document.getElementById('nt').innerHTML=nt.map(([t,y])=>`<li><span class="y">${y}</span><span class="t">${t}</span></li>`).join('');
-
-// Keep section links clear of the sticky header, whatever height it wraps to.
-const hd=document.querySelector('header');
-new ResizeObserver(()=>{document.documentElement.style.scrollPaddingTop=hd.offsetHeight+16+'px'}).observe(hd);
 
 const cv=document.getElementById('hg'),ctx=cv.getContext('2d');
 const $=i=>document.getElementById(i);
@@ -282,17 +302,18 @@ for(let f=-M/2;f<M/2;f++){
 }
 F.sort((a,b)=>b.r-a.r);
 
+const NC=18; // circles in the chain
 const still=matchMedia('(prefers-reduced-motion: reduce)');
-let step=0,W=0,H=0,S=1;const cache={};
+let step=0,W=0,H=0,S=1;
 function size(){
   const r=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;
   cv.width=W*r;cv.height=H*r;ctx.setTransform(r,0,0,r,0,0);
   S=Math.min(W*0.78/80,H*0.62/35);
 }
-function pts(){const nc=+$('nc').value;if(cache.nc!==nc){cache.nc=nc;cache.pts=Array.from({length:M},(_,k)=>tip(k,nc))}return cache.pts}
+const Q=Array.from({length:M},(_,k)=>tip(k,NC));
 function tip(k,nc){let x=0,y=0;for(let i=0;i<nc;i++){const c=F[i],a=2*Math.PI*c.f*k/M;x+=c.re*Math.cos(a)-c.im*Math.sin(a);y+=c.re*Math.sin(a)+c.im*Math.cos(a)}return[x,y]}
 function frame(){
-  const nc=+$('nc').value,cx=W/2,cy=H/2;
+  const cx=W/2,cy=H/2;
   const red=getComputedStyle(document.querySelector('h2 .n')).color;
   const blue=getComputedStyle(document.querySelector('a')).color;
   const mute=getComputedStyle(document.querySelector('.lede')).color;
@@ -302,7 +323,7 @@ function frame(){
   ctx.strokeStyle=red;ctx.lineWidth=2.5;ctx.lineCap=ctx.lineJoin='round';ctx.beginPath();
   let prev=null;
   for(let k=0;k<=end;k++){
-    const kk=k%M,[x,y]=pts()[kk],X=cx+x*S,Y=cy+y*S;
+    const kk=k%M,[x,y]=Q[kk],X=cx+x*S,Y=cy+y*S;
     if(on[kk]&&prev)ctx.lineTo(X,Y);else ctx.moveTo(X,Y);
     prev=on[kk];
   }
@@ -310,7 +331,7 @@ function frame(){
   if(still.matches)return;
   // the chain of circles
   let x=0,y=0;ctx.lineWidth=1;
-  for(let i=0;i<nc;i++){
+  for(let i=0;i<NC;i++){
     const c=F[i],a=2*Math.PI*c.f*step/M;
     const nx=x+c.re*Math.cos(a)-c.im*Math.sin(a),ny=y+c.re*Math.sin(a)+c.im*Math.cos(a);
     if(c.r*S>0.6){
@@ -327,7 +348,6 @@ function loop(){
   frame();
   if(step<M)requestAnimationFrame(loop);else playing=false;
 }
-$('nc').addEventListener('input',()=>{$('onc').textContent=$('nc').value;if(!playing)frame();mini()});
 const ro=new ResizeObserver(()=>{size();if(!playing)frame()});ro.observe(cv);
 size();if(playing)loop();else{step=M;frame()}
 
@@ -342,7 +362,6 @@ function mini(){
   const k=Math.ceil(f*M),s=Math.min(w/84,h/38),ox=w/2,oy=h/2;
   const red=getComputedStyle(document.querySelector('h2 .n')).color;
   mx.lineCap=mx.lineJoin='round';mx.lineWidth=1.6;
-  const Q=pts();
   const pass=(n,col)=>{mx.strokeStyle=col;mx.beginPath();let pv=0;
     for(let i=0;i<n;i++){const X=ox+Q[i][0]*s,Y=oy+Q[i][1]*s;if(on[i]&&pv)mx.lineTo(X,Y);else mx.moveTo(X,Y);pv=on[i]}
     mx.stroke()};
@@ -352,7 +371,7 @@ function mini(){
 }
 let mq=0;
 addEventListener('scroll',()=>{if(!mq)mq=requestAnimationFrame(()=>{mq=0;mini()})},{passive:true});
-addEventListener('resize',mini);
+addEventListener('resize',mini);addEventListener('hashchange',mini);
 mini();
 }
 </script>
