@@ -15,16 +15,18 @@ svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-wi
 .loading #scene{opacity:0}
 
 /* Name on the bare wall; shrinks to a plate once you look elsewhere. */
-#intro{position:fixed;left:clamp(18px,3.4vw,52px);top:clamp(16px,3.6vh,40px);max-width:min(24em,58vw);color:var(--on-scene);pointer-events:none;transition:color .5s}
-h1{margin:0;font-weight:600;font-size:clamp(32px,4.4vw,60px);line-height:1.04;letter-spacing:-.015em}
+#intro{position:fixed;left:clamp(18px,3.4vw,52px);top:clamp(16px,3.6vh,40px);max-width:min(29em,58vw);color:var(--on-scene);pointer-events:none;transition:color .5s}
+h1{margin:0;font-weight:600;font-size:clamp(32px,4.4vw,60px);line-height:1.04;letter-spacing:-.015em;white-space:nowrap}
 h1 a{pointer-events:auto}
-#lede{margin:12px 0 0;font-size:clamp(15px,1.25vw,18px);line-height:1.5;max-width:22em}
+#lede{margin:12px 0 0;font-size:clamp(15px,1.25vw,18px);line-height:1.5;max-width:25em}
+.touch{display:none}
+@media(hover:none),(prefers-reduced-motion:reduce){.mouse{display:none}.touch{display:inline}}
 #status{margin:14px 0 0;font-style:italic}
 body:not(.loading) #status{display:none}
 [data-wall=dim] body:not(.loading) #intro{color:#f6f3ea;text-shadow:0 0 14px rgb(40 24 12/.55)}
-body:not([data-view=desk]):not(.loading) #intro{text-shadow:none!important;left:16px;top:16px;background:var(--bg);color:var(--ink)!important;border-radius:6px;padding:8px 14px}
-body:not([data-view=desk]):not(.loading) #lede{display:none}
-body:not([data-view=desk]):not(.loading) h1{font-size:17px;line-height:1.4;letter-spacing:0}
+body.small:not(.loading) #intro{text-shadow:none!important;left:16px;top:16px;background:var(--bg);color:var(--ink)!important;border-radius:6px;padding:8px 14px}
+body.small:not(.loading) #lede{display:none}
+body.small:not(.loading) h1{font-size:17px;line-height:1.4;letter-spacing:0}
 
 #menu{position:fixed;right:16px;top:16px;display:flex;background:var(--bg);border-radius:6px;padding:4px;transition:right .5s cubic-bezier(.2,.7,.2,1)}
 #menu a{padding:6px 11px;border-radius:4px;font-size:15px;white-space:nowrap}
@@ -97,7 +99,7 @@ body:not([data-view=desk]):not(.loading) h1{font-size:17px;line-height:1.4;lette
   #menu{display:none;flex-direction:column;top:60px;right:12px;min-width:170px;z-index:3}
   #menu.open{display:flex}
   #menu a{padding:10px 14px}#menu a:last-child{margin:4px 0 0;border-left:0;border-top:1px solid var(--rule);border-radius:0 0 4px 4px}
-  body:not([data-view=desk]):not(.loading) #intro{left:12px;top:12px}
+  body.small:not(.loading) #intro{left:12px;top:12px}
   #intro{max-width:calc(100vw - 130px)}#lede{max-width:13em}
   #foot{left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));gap:8px}
   #dock{flex-wrap:wrap;justify-content:space-between;width:100%;max-width:520px;padding:8px}

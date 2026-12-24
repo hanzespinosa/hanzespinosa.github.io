@@ -23,14 +23,14 @@ city.scene.add(sky.dome,sky.stars,con.group);
 // ---------- Where you can look ----------
 const pose=(p,t,fov=60)=>{const d=new THREE.Vector3(...t).sub(new THREE.Vector3(...p));return{p,yaw:Math.atan2(d.x,-d.z)/R,pitch:Math.atan2(d.y,Math.hypot(d.x,d.z))/R,fov}};
 const P={
-  desk:pose([1.62,1.34,1.98],[.55,.96,.36],60),
+  desk:pose([1.73,1.37,2.14],[.69,.95,.44],60),
   left:pose([1.2,1.3,1.4],[.2,.76,1.27],56),
   right:pose([1.3,1.3,1.22],[1.3,.8,.2],58),
   window:{p:[1.34,1.52,.5],yaw:1,pitch:-9,fov:56},
   timeline:{p:[1.34,1.52,.5],yaw:0,pitch:15.5,fov:56},
   drawing:pose([.86,1.05,1.22],[.28,.84,1.02],46),
   research:pose([.74,1.29,1.65],[.31,.75,1.6],46),
-  contact:pose([.68,1.06,.6],[.33,.9,.08],44)
+  contact:pose([.47,1.17,.72],[.21,1.02,.15],44)
 };
 // On tall, narrow screens: further back in the room, and closer to the glass.
 const TALL={
@@ -98,7 +98,7 @@ const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
 let backTo='desk',opener=null;
 function route(){
   let h=location.hash.slice(1);if(!P[h])h='desk';
-  const was=view;view=h;aim.dy=aim.dp=aim.zoom=0;$('menu').classList.remove('open');$('menub').setAttribute('aria-expanded','false');
+  const was=view;view=h;aim.dy=aim.dp=aim.zoom=0;edge.x=edge.y=0;$('menu').classList.remove('open');$('menub').setAttribute('aria-expanded','false');
   const panel=PANELS.includes(h);if(!panel)backTo=h;
   body.dataset.view=h;body.classList.toggle('reading',panel);$('panel').hidden=!panel;
   if(panel){if(!PANELS.includes(was))opener=document.activeElement;$('ptitle').textContent=PAGE[h][0];$('pbody').innerHTML=PAGE[h][1]();$('panel').scrollTop=0;$('panel').style.animation='none';void $('panel').offsetWidth;$('panel').style.animation='';$('ptitle').focus({preventScroll:true})}
@@ -166,16 +166,42 @@ function act(h){
   else go(h.act==='window'&&nt>.6?'timeline':h.act);
   dirty=true;
 }
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const [a,b]=[...touches.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);down=null;return}down={x:e.clientX,y:e.clientY,dy:aim.dy,dp:aim.dp,moved:false};$('menu').classList.remove('open')});
+// Turn the view, but stop before there is only blank wall to see.
+function turn(dy,dp){
+  const b=at(view),out=view==='window'||view==='timeline';
+  aim.dy=clamp(b.yaw+dy,out?-46:-98,out?50:20)-b.yaw;aim.dp=clamp(b.pitch+dp,out?-58:-52,out?52:12)-b.pitch;dirty=true;
+}
+// Resting the mouse near an edge or corner turns the view that way, faster the closer it gets.
+const edge={x:0,y:0,since:0,on:false,v:0};
+addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||e.target!==cv||down||PANELS.includes(view)){edge.x=edge.y=0;return}
+  const zx=Math.min(170,W*.13),zy=Math.min(110,H*.13),q=(v,z,n)=>v<z?-(1-v/z):v>n-z?1-(n-v)/z:0;
+  let x=q(e.clientX,zx,W),y=q(e.clientY,zy,H);
+  // Over something clickable, wait for the very edge so it can still be clicked.
+  if(hot&&!edge.on&&Math.max(Math.abs(x),Math.abs(y))<.8)x=y=0;
+  if((x||y)&&!edge.x&&!edge.y)edge.since=performance.now();
+  edge.x=x;edge.y=y;
+});
+document.documentElement.addEventListener('pointerleave',()=>{edge.x=edge.y=0});
+addEventListener('blur',()=>{edge.x=edge.y=0});
+function edgeTurn(now,dt){
+  // A short wait, so passing by on the way to the menu does nothing.
+  const go=(edge.x||edge.y)&&!down&&!still.matches&&now-edge.since>180;
+  if(go&&!edge.on)hover(null);
+  edge.on=!!go;edge.v=go?Math.min(1,edge.v+dt*2.5):0;if(!go)return;
+  const f=v=>Math.sign(v)*(.25+.75*Math.abs(v))*(v?1:0)*edge.v;
+  turn(aim.dy+f(edge.x)*46*dt,aim.dp-f(edge.y)*28*dt);
+}
+cv.addEventListener('pointerdown',e=>{edge.x=edge.y=0;cv.setPointerCapture(e.pointerId);touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const [a,b]=[...touches.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);down=null;return}down={x:e.clientX,y:e.clientY,dy:aim.dy,dp:aim.dp,moved:false};$('menu').classList.remove('open')});
 cv.addEventListener('pointermove',e=>{
   if(touches.has(e.pointerId))touches.set(e.pointerId,[e.clientX,e.clientY]);
   if(touches.size===2){const [a,b]=[...touches.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);aim.zoom=clamp(aim.zoom+(d-pinch)*.004,0,1);pinch=d;dirty=true;return}
-  if(!down){if(e.pointerType==='mouse')hover(hitAt(e.clientX,e.clientY),e.clientX,e.clientY);return}
+  if(!down){if(e.pointerType==='mouse'&&!edge.on)hover(hitAt(e.clientX,e.clientY),e.clientX,e.clientY);return}
   const dx=e.clientX-down.x,dy=e.clientY-down.y;
   if(!down.moved&&Math.hypot(dx,dy)<6)return;
   if(!down.moved){down.moved=true;cv.classList.add('drag');hover(null)}
-  const k=cur.fov/H*(e.pointerType==='touch'?1.25:1.05),b=at(view),out=view==='window'||view==='timeline';
-  aim.dy=clamp(b.yaw+down.dy-dx*k,out?-46:-122,out?50:34)-b.yaw;aim.dp=clamp(b.pitch+down.dp+dy*k,-58,out?52:38)-b.pitch;dirty=true;
+  const k=cur.fov/H*(e.pointerType==='touch'?1.25:1.05);
+  turn(down.dy-dx*k,down.dp+dy*k);
 });
 const up=e=>{touches.delete(e.pointerId);cv.classList.remove('drag');if(down&&!down.moved&&e.type==='pointerup'){const h=hitAt(e.clientX,e.clientY);if(h)act(h)}down=null};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',()=>{if(!down)hover(null)});
@@ -209,6 +235,8 @@ function frame(now){
   const want={lamp:lampOn()?1:0,ring:ringOn?1:0,parol:room.parol.visible?smoothstep(-info.sun.alt,-1,5):0};let fade=false;
   for(const q in on){const d=want[q]-on[q];if(Math.abs(d)>.002){on[q]+=d*(still.matches?1:1-Math.exp(-dt*9));fade=true}}
   if(fade){room.update(info,palette(info.sun.alt),nt,on);dirty=true}
+  edgeTurn(now,dt);
+  body.classList.toggle('small',view!=='desk'||aim.dy>12||Math.abs(aim.dp)>14);
   // camera
   const b=at(view),ty=b.yaw+aim.dy,tp=b.pitch+aim.dp,tf=fovFor(b.fov)*(1-.45*aim.zoom),read=PANELS.includes(view)&&W>860?Math.min(470,W)/2:0,ry=PANELS.includes(view)&&W<=860?H*.33:0;
   const gap=Math.abs(ty-cur.yaw)+Math.abs(tp-cur.pitch)+Math.abs(tf-cur.fov)+cur.p.distanceTo(v3.set(...b.p))*60+Math.abs(read-cur.sx)*.1+Math.abs(ry-cur.sy)*.1;
@@ -217,7 +245,7 @@ function frame(now){
   // constellation draws itself, oldest star first
   if(view==='timeline'&&nt>.6&&draw<S.tl.length){draw=still.matches?99:draw+dt*3.2;dirty=true}
   if(view!=='timeline'&&nt>0&&draw<S.tl.length)draw=99;
-  if(!still.matches&&room.playing()&&(view==='desk'||view==='left'||view==='drawing')){room.screenTick(2);dirty=true}
+  if(!still.matches&&room.playing()&&(view==='desk'||view==='left'||view==='drawing')){room.screenTick(4);dirty=true}
   const rect=pane(),alive=rect&&!still.matches;
   if(alive&&!dirty){skip^=1;if(skip)return;dirty=true}
   if(!dirty){last=now;return}

@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from './lib/RoundedBoxGeometry.js';
 import * as T from './textures.js';
-import {drawName,M as STEPS} from './fourier.js';
+import {makeProps} from './props.js';
+import {drawName,M as STEPS,NC} from './fourier.js';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),TOP=.75;
 export const WIN={x0:.2,x1:1.98,y0:1.03,y1:2.2,mull:.74};
 
@@ -59,7 +60,7 @@ export function makeRoom(S){
 
   // Under the desk: a red bag, the old monitor, and cables.
   const bag=group(.42,0,.35,.3);box(.3,.33,.15,mat('#cf5230',{roughness:.75}),0,.165,0,bag,.01);box(.301,.012,.151,mat('#b8431f'),0,.3,0,bag,.002);tube([[-.07,.33,0],[-.05,.42,.01],[.05,.42,.01],[.07,.33,0]],.004,mat('#e8dcc8'),bag);
-  const mon=group(1.42,0,.16);mon.rotation.x=-.16;box(.54,.34,.028,mat('#33353b',{roughness:.5}),0,.2,0,mon,.006);box(.522,.31,.002,mat('#1c1e24',{roughness:.22}),0,.208,.0145,mon,0);
+  const mon=group(1.42,0,.16);mon.rotation.x=-.16;box(.54,.34,.028,mat('#33353b',{roughness:.5}),0,.172,0,mon,.006);box(.522,.31,.002,mat('#1c1e24',{roughness:.22}),0,.18,.0145,mon,0);
   const blk=mat('#17181b',{roughness:.55});
   tube([[.62,.7,.45],[.9,.5,.35],[1.25,.44,.3],[1.55,.52,.24],[1.8,.68,.2]],.004,blk);tube([[.6,.68,.5],[.95,.56,.28],[1.4,.53,.22],[1.7,.6,.15]],.0035,blk);tube([[.62,.7,.52],[.66,.4,.6],[.74,.12,.7],[.95,.01,.85],[1.2,.01,.95]],.0035,steel);
 
@@ -74,37 +75,31 @@ export function makeRoom(S){
   const bez=new THREE.Mesh(new THREE.PlaneGeometry(.3,.2),new THREE.MeshBasicMaterial({color:'#050507'}));bez.position.set(0,.1025,.0003);lid.add(bez);
   let step=0,clockTxt='';
   const drawScreen=()=>{const g=sg,w=1040,h=672;g.fillStyle='#10131a';g.fillRect(0,0,w,h);g.fillStyle='#1b2029';g.fillRect(0,0,w,34);g.fillStyle='#d5d8de';g.font='600 18px Literata,Georgia,serif';g.textAlign='left';g.fillText(S.name.toLowerCase(),22,23);g.textAlign='right';g.font='400 18px Literata,Georgia,serif';g.fillText(clockTxt,w-22,23);
-    drawName(g,w/2,h*.47,9.6,step,{width:6,ink:'#ff5a63'});
-    g.textAlign='center';g.fillStyle='#8f96a3';g.font='italic 400 25px Literata,Georgia,serif';g.fillText('drawn by 18 spinning circles',w/2,h-54);scrT.needsUpdate=true};
+    drawName(g,w/2,h*.47,6,step,{width:6,ink:'#ff5a63'});
+    g.textAlign='center';g.fillStyle='#8f96a3';g.font='italic 400 25px Literata,Georgia,serif';g.fillText(`drawn by ${NC} spinning circles`,w/2,h-34);scrT.needsUpdate=true};
 
   // Research: the printed papers, fanned out.
   const stack=pick(group(.31,TOP,1.62,Math.PI/2-.12),'research','Research papers');contact(.4,.46,.32,1.62,undefined,.6,.1);
-  const bond=mat('#f7f5ef',{roughness:.9}),sheet=(m,x,y,z,ry,p,w=.21,h=.297)=>{const q=mesh(new THREE.BoxGeometry(w,.0012,h),[bond,bond,m,bond,bond,bond],x,y,z,p);q.rotation.y=ry;return q};
+  const bond=mat('#f7f5ef',{roughness:.9}),sheet=(m,x,y,z,ry,p,curl=null,w=.21,h=.297)=>{
+    if(!curl){const q=mesh(new THREE.BoxGeometry(w,.0012,h),[bond,bond,m,bond,bond,bond],x,y,z,p);q.rotation.y=ry;return q}
+    const [cu,cv,lift]=curl,g=new THREE.PlaneGeometry(w,h,14,18),a=g.attributes.position;m.side=THREE.DoubleSide; // one corner lifts off the desk
+    for(let i=0;i<a.count;i++){const s=(a.getX(i)/w*2*cu-a.getY(i)/h*2*cv)/2;a.setZ(i,lift*Math.pow(Math.max(0,s-.15)/.85,2))}
+    g.rotateX(-Math.PI/2);g.computeVertexNormals();const q=mesh(g,m,x,y+.0008,z,p);q.rotation.y=ry;return q};
   S.rs.slice().reverse().forEach((p,i)=>{for(let k=0;k<5;k++)sheet(k===4?mat('#fff',{map:T.tex(T.paperPage(p)),roughness:.9}):bond,-.035+i*.03+k*.0012,.001+(i*5+k)*.0014,.022-i*.02+k*.001,.2-i*.13+Math.sin(k*3+i)*.014,stack)});
-  const loose=sheet(mat('#fff',{map:T.tex(T.mathSheet(1)),roughness:.92}),.33,TOP+.002,1.99,1.9,scene);
+  const loose=sheet(mat('#fff',{map:T.tex(T.mathSheet(1)),roughness:.92}),.33,TOP+.002,1.99,1.9,scene,[1,1,.014]);
   // Charging cable, coiled.
   const coil=[];for(let i=0;i<=70;i++){const q=i/70*Math.PI*2*3.2;coil.push([.115+Math.cos(q)*(.034+.004*Math.sin(i)),TOP+.004+i*.00016,1.36+Math.sin(q)*(.075+.004*Math.cos(i*1.7))])}coil.push([.09,TOP+.006,1.24],[.06,TOP+.005,1.18]);coil.unshift([.05,TOP+.004,1.9],[.07,TOP+.004,1.66],[.12,TOP+.004,1.5]);tube(coil,.0028,blk,scene,260);
 
   // Handwritten working-out on the window desk.
   const notes=pick(group(1.16,TOP,.33,0),'right','Scratch paper');contact(.8,.42,1.18,.33,undefined,.4);
   const mt=[0,1,2].map(k=>mat('#fff',{map:T.tex(T.mathSheet(k)),roughness:.92}));
-  sheet(bond,-.2,.001,-.03,.34,notes);sheet(mt[2],-.13,.0022,.0,-.32,notes);sheet(bond,.18,.001,.02,-.2,notes);sheet(mt[1],.21,.0024,-.02,.24,notes);sheet(mt[0],.03,.0038,.04,-.06,notes);
-  sheet(mt[2],.55,TOP+.0015,.4,.5,scene);
+  sheet(bond,-.2,.001,-.03,.34,notes);sheet(mt[2],-.13,.0022,.0,-.32,notes,[-1,1,.012]);sheet(bond,.18,.001,.02,-.2,notes);sheet(mt[1],.21,.0024,-.02,.24,notes,[1,-1,.016]);sheet(mt[0],.03,.0038,.04,-.06,notes,[1,1,.01]);
+  sheet(mt[2],.57,TOP+.0015,.37,.5,scene,[1,-1,.012]);
+  // More working-out between the laptop and the corner.
+  [[bond,.4,.63,.9],[bond,.36,.6,1.35],[mt[1],.41,.61,1.12]].forEach(([m,x,z,r],i)=>sheet(m,x,TOP+.0012+i*.0014,z,r,scene,i===2?[1,1,.013]:null));contact(.42,.36,.4,.62,undefined,.4);
 
-  // Corner: folder with clips, clip-on ring lamp, pens, stapler.
-  const corner=group(.33,TOP,.09,.12),lean=group(0,0,0,0,corner);lean.rotation.x=-.17;
-  box(.25,.33,.006,mat('#b99567',{roughness:.9}),-.03,.165,-.012,lean,.001);box(.225,.3,.004,mat('#efece2',{roughness:.9}),.03,.15,0,lean,.001);
-  const card=pick(group(-.02,.18,.006,0,lean),'contact','Contact');card.rotation.z=.05;const cm=mesh(new THREE.PlaneGeometry(.15,.107),mat('#fff',{map:T.tex(T.contactNote()),roughness:.9,side:THREE.DoubleSide}),0,0,0,card);
-  for(const [x,y,z] of [[.03,.055,.5],[.085,-.09,.7]]){const c=group(x,y,.006,0,card);c.rotation.z=z;const p=mesh(new THREE.CylinderGeometry(.012,.012,.034,3),mat('#111214',{roughness:.4}),0,0,.004,c);p.rotation.z=Math.PI/2;for(const s of [-1,1])tube([[s*.012,.004,.008],[s*.013,.026,.012],[s*.007,.036,.012],[0,.03,.012]],.0011,mat('#9a9da3',{metalness:.7,roughness:.3}),c,16)}
-  const wht=mat('#f1f0ec',{roughness:.45}),ring=pick(group(.2,TOP+.27,.1,.35),'ring','Ring lamp');
-  box(.034,.07,.03,wht,0,0,0,ring,.012);tube([[0,.03,0],[-.035,.1,.0],[-.03,.18,.02],[.03,.215,.05],[.075,.2,.07]],.0045,wht,ring);
-  const ringM=mat('#f7f4ea',{emissive:'#ffe9c4',emissiveIntensity:0});const tor=mesh(new THREE.TorusGeometry(.043,.0105,14,40),[ringM][0],.11,.19,.085,ring);tor.rotation.x=Math.PI/2-.35;const torB=mesh(new THREE.TorusGeometry(.043,.0125,14,40),wht,.11,.193,.084,ring);torB.rotation.x=tor.rotation.x;torB.scale.z=.7;
-  const cup=(x,z,m,cols,n)=>{const g=group(x,TOP,z);contact(.13,.13,x,z,undefined,.7);mesh(new THREE.CylinderGeometry(.036,.034,.095,24,1,true),m,0,.0475,0,g);mesh(new THREE.CircleGeometry(.034,24),m,0,.004,0,g).rotation.x=-Math.PI/2;const r=T.rng(x*1e3|0);for(let i=0;i<n;i++){const q=r()*6.28,l=.125+r()*.045,b=V(Math.cos(q)*.012,.006,Math.sin(q)*.012),e=V(Math.cos(q)*.036,l,Math.sin(q)*.036);const c=mat(cols[i%cols.length],{roughness:.5});rod(b,e,.0036,c,g);const d=e.clone().sub(b).normalize();rod(e,e.clone().addScaledVector(d,.014),.0034,mat(i%2?'#e9d3ae':'#1b1c20'),g,.0008)}};
-  const mesh_=T.tex(T.canvas(64,64,(g)=>{g.clearRect(0,0,64,64);g.strokeStyle='#17181b';g.lineWidth=5;for(let i=-64;i<128;i+=11){g.beginPath();g.moveTo(i,0);g.lineTo(i+64,64);g.moveTo(i+64,0);g.lineTo(i,64);g.stroke()}g.fillStyle='#17181b';g.fillRect(0,0,64,4);g.fillRect(0,60,64,4)}),{rep:[5,2]});
-  cup(.155,.2,mat('#fff',{map:mesh_,alphaTest:.4,side:THREE.DoubleSide}),['#1d1f24','#e9e9e6','#27408b','#b3202c','#1d1f24'],6);cup(.55,.14,mat('#f0efeb',{side:THREE.DoubleSide,roughness:.4}),['#e2b43c','#6f9a5b','#c86b5a','#3f6ea8'],5);
-  const st=group(.42,TOP,.33,.55);contact(.17,.08,.42,.33,undefined,.6,.55);box(.135,.012,.034,blk,0,.006,0,st,.005);const sa=box(.13,.022,.028,mat('#1f2126',{roughness:.35}),.002,.034,0,st,.009);sa.rotation.z=.12;box(.03,.026,.03,blk,-.05,.02,0,st,.006);
-  const pad=group(.29,TOP,.27,.2);['#f3df6b','#f2a7b4','#a9d6c4'].forEach((c,i)=>box(.052,.013,.052,mat(c,{roughness:.9}),i*.012,.0065+i*.013,-.004*i,pad,.001));
-  const ink=group(.225,TOP,.3);mesh(new THREE.CylinderGeometry(.023,.025,.036,20),mat('#16264a',{roughness:.12}),0,.018,0,ink);mesh(new THREE.CylinderGeometry(.016,.016,.018,20),blk,0,.045,0,ink);
+  // Corner things, lamps and plant.
+  const {spot,bulbM,ringM}=makeProps({V,TOP,mat,mesh,box,rod,tube,group,pick,contact,sheet,bond,blk});scene.add(spot,spot.target);
 
   // Desk calendar with the date outside.
   const calC=T.canvas(300,340,()=>{}),calT=T.tex(calC),cal=pick(group(.79,TOP,.13,.2),'date','Change the date');contact(.15,.1,.79,.13,undefined,.6,.2);
@@ -113,24 +108,6 @@ export function makeRoom(S){
   // Integral bookmarks on the window frame. They lead to the timeline.
   const bk=(dark,x,y,z,rz)=>{const g=pick(group(x,y,z),'timeline','Timeline');const m=mesh(new THREE.BoxGeometry(.052,.12,.0012),[bond,bond,bond,bond,mat('#fff',{map:T.tex(T.bookmark(dark)),roughness:.7}),bond],0,0,0,g);m.rotation.z=rz;return g};
   bk(false,.742,1.135,.0,.02);bk(true,1.995,1.14,.004,-.03);
-
-  // Black architect lamp and the little plant beside it.
-  const lamp=pick(group(0,0,0),'lamp','Desk lamp'),lb=mat('#141518',{roughness:.34,metalness:.35}),bx=1.93,bz=.3;
-  contact(.3,.3,bx,bz,undefined,.8);mesh(new THREE.CylinderGeometry(.088,.098,.022,40),lb,bx,TOP+.011,bz,lamp);rod(V(bx,TOP+.02,bz),V(bx,TOP+.07,bz),.011,lb,lamp);
-  const e0=V(bx,TOP+.06,bz),e1=V(bx+.1,TOP+.36,bz-.05),e2=V(bx-.14,TOP+.6,bz-.0);for(const o of [-.011,.011]){const q=V(o*.5,0,o);rod(e0.clone().add(q),e1.clone().add(q),.0055,lb,lamp);rod(e1.clone().add(q),e2.clone().add(q),.0055,lb,lamp)}
-  for(const e of [e0,e1,e2]){const m=mesh(new THREE.CylinderGeometry(.015,.015,.036,18),lb,e.x,e.y,e.z,lamp);m.rotation.x=Math.PI/2}
-  tube([[bx+.02,TOP+.12,bz],[bx+.04,TOP+.2,bz-.03],[bx+.085,TOP+.32,bz-.05]],.0035,mat('#9a9da3',{metalness:.7,roughness:.3}),lamp,24);
-  const head=group(e2.x-.05,e2.y-.03,e2.z+.01,0,lamp),aim=V(1.12,TOP,.36);
-  const prof=[[.014,.075],[.03,.072],[.036,.05],[.058,.036],[.076,.012],[.084,-.026],[.086,-.034]].map(p=>new THREE.Vector2(...p));
-  const dome=mesh(new THREE.LatheGeometry(new THREE.SplineCurve(prof).getPoints(28),48),mat('#141518',{roughness:.32,metalness:.35,side:THREE.DoubleSide}),0,0,0,head);
-  head.quaternion.setFromUnitVectors(V(0,-1,0),aim.clone().sub(head.position).normalize());rod(e2,head.position.clone().addScaledVector(V(0,1,0),.03),.007,lb,lamp);
-  const bulbM=new THREE.MeshStandardMaterial({color:'#fff4dc',emissive:'#ffd9a0',emissiveIntensity:0}),bulb=mesh(new THREE.SphereGeometry(.028,20,16),bulbM,0,-.006,0,head);bulb.castShadow=false;dome.castShadow=true;
-  const spot=new THREE.SpotLight('#ffcf94',0,3.2,1.02,.55,1.6);spot.position.copy(head.position).addScaledVector(aim.clone().sub(head.position).normalize(),.045);spot.target.position.copy(aim);spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);spot.shadow.camera.near=.03;spot.shadow.bias=-.0006;spot.shadow.normalBias=.004;spot.shadow.radius=4;scene.add(spot,spot.target);
-  const pot=group(1.76,TOP,.2);contact(.17,.17,1.76,.2,undefined,.7);sheet(bond,.0,.001,.01,.5,pot,.13,.13);
-  mesh(new THREE.CylinderGeometry(.036,.027,.055,28),mat('#a8512f',{roughness:.85}),0,.03,0,pot);mesh(new THREE.CylinderGeometry(.04,.039,.014,28),mat('#b35a36',{roughness:.85}),0,.059,0,pot);mesh(new THREE.CylinderGeometry(.036,.036,.004,20),mat('#3a2a1e'),0,.063,0,pot);
-  {const r=T.rng(31),leaf=['#5d7a3c','#73894a','#8a7f4c','#4d6b36','#9a8a58'].map(c=>mat(c,{side:THREE.DoubleSide,roughness:.8}));
-    for(let i=0;i<46;i++){const q=r()*6.283,l=.05+r()*.07,h=.055+r()*.075,g=new THREE.PlaneGeometry(.0075,1,1,7),p=g.attributes.position;for(let k=0;k<p.count;k++){const t=p.getY(k)+.5,w=p.getX(k)*(1-t*.92);p.setXYZ(k,w,h*Math.sin(t*2.1),l*t*t)}g.computeVertexNormals();const m=mesh(g,leaf[r()*5|0],Math.sin(q)*.008,.062,Math.cos(q)*.008,pot);m.rotation.y=q}
-    rod(V(0,.06,0),V(.004,.12,.002),.003,mat('#6b5535'),pot)}
 
   // Parol: the star lantern that goes up in September and stays until Three Kings.
   const parol=pick(group(.47,1.74,.035),'parol','Parol'),pl=[],pm=(c,e)=>{const m=mat(c,{emissive:e,emissiveIntensity:0,roughness:.5,side:THREE.DoubleSide,flatShading:true});pl.push(m);return m};
@@ -146,7 +123,7 @@ export function makeRoom(S){
   const sky=new THREE.DirectionalLight('#dfeaf5',0);sky.castShadow=true;sky.shadow.mapSize.set(512,512);Object.assign(sky.shadow.camera,{left:-2.6,right:2.6,top:2.6,bottom:-2.6,near:.5,far:14});sky.shadow.radius=9;sky.shadow.bias=-.002;sky.shadow.normalBias=.02;sky.position.set(4.4,4.1,-4.6);sky.target.position.set(.7,.95,.9);
   const hemi=new THREE.HemisphereLight('#fff','#b59a78',.5),wash=new THREE.PointLight('#dfeaf5',0,5,1.4);wash.position.set(1.15,1.65,.45);
   const scrL=new THREE.PointLight('#a9b8e8',0,1.2,2);scrL.position.set(.52,.98,1.12);
-  const ringL=new THREE.PointLight('#ffe2b4',0,1.5,1.8);ringL.position.set(.33,TOP+.4,.24);
+  const ringL=new THREE.PointLight('#ffe2b4',0,1.5,1.8);ringL.position.set(.24,TOP+.5,.24);
   const fill=new THREE.PointLight('#ffb877',0,5,1.5);fill.position.set(1.2,1.0,.7);
   scene.add(sun,sun.target,sky,sky.target,hemi,wash,scrL,ringL,fill);
 

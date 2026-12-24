@@ -1,6 +1,6 @@
 // Everything the desk says lives here. The homepage (../index.html) keeps its own copy of the same lists.
 window.SITE=(()=>{
-const name="Hanz Espin";
+const name="Hanz Espinosa";
 // Contact: [label, text, link]
 const contact=[
   ["Email","hanz.gabriel.espinosa@student.ateneo.edu","mailto:hanz.gabriel.espinosa@student.ateneo.edu"],
