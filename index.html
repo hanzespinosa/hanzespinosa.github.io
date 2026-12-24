@@ -53,6 +53,9 @@ canvas{display:block;width:100%;height:clamp(220px,42vw,380px)}
 .dot{position:absolute;left:56.5px;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--mute);background:var(--bg);transform:translate(-50%,-50%);transition:background .25s,border-color .25s,box-shadow .4s}
 .dot.done{border-color:var(--ink)}
 .dot.lit{background:var(--ink);box-shadow:0 0 8px 1px var(--glow)}
+a.dot::before{content:"";position:absolute;inset:-1px -12px}
+.dot.hot{background:var(--red);border-color:var(--red)}
+.lb.hot a{color:var(--red);text-decoration:underline}
 .nlb svg{position:absolute;inset:0;overflow:visible;pointer-events:none}
 .lb{position:absolute;left:92px;right:0;display:flex;flex-direction:column;line-height:1.45}
 .lb span+span{font-size:15px;color:var(--mute)}
@@ -186,19 +189,31 @@ const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec
 const box=document.getElementById('nlb'),now=new Date();
 const tNow=now.getFullYear()+now.getMonth()/12-Y0;
 const ty=([y,m])=>(y+(m?(m-1)/12:0)-Y0)*PX;
+// Dot heights; entries sharing a date are nudged apart so each has its own dot.
+const ys=[];tl.forEach((e,i)=>{const y=ty(e);ys.push(i&&ys[i-1]>y-12&&ty(tl[i-1])===y?ys[i-1]+12:y)});
 const yrs=Array.from({length:Y1-Y0+1},(_,i)=>Y0+i);
 box.innerHTML='<div class="ax"></div><div class="fill" id="nlf"></div>'+
   yrs.map(y=>`<span class="tk" style="top:${(y-Y0)*PX}px"></span><span class="yr" style="top:${(y-Y0)*PX}px">${y}</span>`).join('')+
   '<svg id="nls"></svg>'+
-  tl.map(e=>`<span class="dot ${e[3]}" style="top:${ty(e)}px"></span>`).join('')+
+  tl.map((e,i)=>{
+    const a=e[2][0].match(/<a ([^>]*)>/),at=`class="dot ${e[3]}" style="top:${ys[i]}px"`;
+    return a?`<a ${a[1]} ${at} tabindex="-1" aria-hidden="true"></a>`:`<span ${at}></span>`;
+  }).join('')+
   tl.map(e=>`<div class="lb ${e[3]}">${e[2].map(l=>`<span>${l}</span>`).join('')}<small>${e[1]?MO[e[1]-1]+' ':''}${e[0]}</small></div>`).join('');
 document.getElementById('nlc').textContent=`${Y0} to ${Y1}`;
 document.getElementById('nl').setAttribute('aria-label','Number line from '+Y0+' to '+Y1+'. '+tl.map(e=>e[2].join(', ').replace(/<[^>]+>/g,'')+', '+(e[1]?MO[e[1]-1]+' ':'')+e[0]).join('. '));
 const lbs=[...box.querySelectorAll('.lb')],dots=[...box.querySelectorAll('.dot')],svg=document.getElementById('nls'),fill=document.getElementById('nlf');
+// Hovering a paper's dot or title lights up both.
+dots.forEach((d,i)=>{
+  if(d.tagName!=='A')return;
+  for(const el of [d,lbs[i].querySelector('a')])
+    for(const [ev,on] of [['pointerenter',true],['pointerleave',false]])
+      el.addEventListener(ev,()=>{d.classList.toggle('hot',on);lbs[i].classList.toggle('hot',on)});
+});
 function lay(){
   let floor=-Infinity,html='';
   lbs.forEach((lb,i)=>{
-    const y=ty(tl[i]),top=Math.max(y-12,floor);
+    const y=ys[i],top=Math.max(y-12,floor);
     lb.style.top=top+'px';floor=top+lb.offsetHeight+14;
     html+=`<line x1="62" y1="${y}" x2="86" y2="${top+12}" stroke="var(--rule)" stroke-width="1"/>`;
   });
@@ -212,7 +227,7 @@ function prog(){
   const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const h=rm?cap:Math.min(cap,Math.max(0,innerHeight*0.6-box.getBoundingClientRect().top));
   fill.style.height=h+'px';fill.style.opacity=h?1:0;
-  dots.forEach((d,i)=>d.classList.toggle('lit',tl[i][3]!=='plan'&&ty(tl[i])<=h+0.5));
+  dots.forEach((d,i)=>d.classList.toggle('lit',tl[i][3]!=='plan'&&ys[i]<=h+0.5));
 }
 let lq=0;const nro=new ResizeObserver(()=>{if(!lq)lq=requestAnimationFrame(()=>{lq=0;lay()})});nro.observe(box);lbs.forEach(l=>nro.observe(l));addEventListener('hashchange',lay);
 let nq=0;addEventListener('scroll',()=>{if(!nq)nq=requestAnimationFrame(()=>{nq=0;prog()})},{passive:true});
