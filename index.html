@@ -7,7 +7,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="favicon.png">
-<meta name="claude:search" content="A personal homepage with a main page holding short personal details, a vertical number-line timeline and contact links, plus separate § tabs for research papers and notes. The main page has an animated Fourier-series drawing where a chain of 18 spinning circles writes the name Hanz. Similar to an academic personal site.">
+<meta name="claude:search" content="A one-page personal homepage in a single quiet column. It opens with an animated Fourier-series drawing where a chain of 18 spinning circles writes the name Hanz, followed by a list of research papers, a vertical number-line timeline that glows as you scroll, and contact links. Similar to an academic personal site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
@@ -15,6 +15,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8e6e1);--mute:light-dark(#5b606b,#9aa0aa);--rule:light-dark(#dcdde0,#2a2f38);--red:light-dark(#c1121f,#ff5a63);--panel:light-dark(#f4f5f7,#161a21);--glow:light-dark(rgb(16 19 26/.18),rgb(255 255 255/.28))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,"Times New Roman",serif;overflow-x:clip}
 a{color:inherit;text-decoration:none;text-decoration-thickness:1px;text-underline-offset:3px}
 a:hover{color:var(--red);text-decoration:underline}
@@ -24,24 +25,12 @@ header{border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:5;backg
 .brand{display:flex;align-items:center;gap:12px}
 #mini{width:84px;height:34px;display:block}
 header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;padding-block:18px}
-.mark{font-weight:600;color:var(--ink);text-decoration:none;font-size:19px}
-nav{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px}
-nav a{color:var(--mute);text-decoration:none;padding:6px 0}
-nav a:hover{color:var(--ink);text-decoration:none}
-nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--red)}
-.js .tab{display:none}.js .tab.on{display:block}
-.tab{scroll-margin-top:100vh}
-.tab>h2:first-child{margin-top:48px}
-nav span{color:var(--rule)}
-h1{font-size:clamp(34px,6vw,50px);line-height:1.05;font-weight:600;margin:48px 0 8px;letter-spacing:-.01em}
+.mark{font-weight:600;font-size:19px;margin:0;line-height:1.6}
+.mark a:hover{color:inherit;text-decoration:none}
 h2{font-size:24px;font-weight:600;margin:64px 0 16px;line-height:1.2}
-h2 .n,h3 .n{color:var(--red);margin-right:10px;font-weight:400}
-h3{font-size:18px;font-weight:600;margin:28px 0 8px}
-p{margin:0 0 14px}
-.lede{font-size:19px;color:var(--mute);margin-bottom:28px}
 figure{margin:28px 0 28px}
 .plate{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:14px}
-canvas{display:block;width:100%;height:clamp(220px,42vw,380px)}
+canvas{color:var(--red);display:block;width:100%;height:clamp(220px,42vw,380px)}
 #nl{margin:28px 0 0}
 #nl>figcaption{margin:0 0 22px}
 .nlb{position:relative}
@@ -65,47 +54,33 @@ a.dot::before{content:"";position:absolute;inset:-1px -12px}
 .lb.plan>span{color:var(--mute)}
 @media(prefers-reduced-motion:reduce){.dot,.lb a{transition:none}}
 figcaption{font-size:14px;color:var(--mute);margin-top:10px}
-dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:8px 18px;margin:0}
-dt{color:var(--mute);font-style:italic}dd{margin:0}
 .list{list-style:none;padding:0;margin:0}
 .list li{padding:14px 0;border-top:1px solid var(--rule)}
 .list li:last-child{border-bottom:1px solid var(--rule)}
 .list .yh{border:0;padding:0 0 10px;color:var(--mute);font-variant-numeric:tabular-nums}
 .list .t{font-weight:600}.list .d{color:var(--mute);font-size:15px;display:block}
-.list .y{float:right;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;margin-left:12px}
 hr{border:0;border-top:1px solid var(--rule);margin:40px 0 24px}
 .contact{display:flex;flex-wrap:wrap;gap:10px 28px;padding:0;list-style:none}
 .contact li{display:flex;flex-direction:column}
 .contact small{color:var(--mute);font-size:13px}
 footer{margin-top:72px;border-top:1px solid var(--rule)}
 footer .wrap{padding-block:22px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
-@media(max-width:560px){dl{grid-template-columns:minmax(0,1fr);gap:0 0}dd{margin-bottom:10px}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <div class="brand"><canvas id="mini" aria-hidden="true"></canvas><a class="mark" href="#top">hanz.espinosa</a></div>
-  <nav aria-label="Sections"><a href="#top">§1 Home</a><span>·</span><a href="#research">§2 Research</a><span>·</span><a href="#notes">§3 Notes</a></nav>
+  <div class="brand"><canvas id="mini" aria-hidden="true"></canvas><h1 class="mark"><a href="#top">Hanz Spin</a></h1></div>
 </div></header>
 
 <main class="wrap">
-<section class="tab" id="top">
-  <h1>Hanz Espinosa</h1>
-  <p class="lede">Student at Ateneo de Manila University. I build things and write down what I learn.</p>
-
   <figure>
     <div class="plate">
       <canvas id="hg" aria-label="Spinning circles tracing the name Hanz"></canvas>
     </div>
   </figure>
 
-
-  <dl>
-    <dt>Name</dt><dd>Hanz Gabriel Espinosa</dd>
-    <dt>School</dt><dd>Ateneo de Manila University</dd>
-    <dt>Based in</dt><dd>Manila, Philippines</dd>
-    <dt>Studying</dt><dd>BS Applied Mathematics / Master in Data Science (BS AMDSc)</dd>
-  </dl>
+  <h2 id="research">Research</h2>
+  <ul class="list" id="rs"></ul>
 
   <h2>Timeline</h2>
   <figure id="nl"><figcaption id="nlc"></figcaption><div class="nlb" id="nlb"></div></figure>
@@ -116,35 +91,7 @@ footer .wrap{padding-block:22px;font-size:14px;color:var(--mute);display:flex;fl
     <li><small>GitHub</small><a href="https://github.com/hanzespinosa" target="_blank" rel="noopener">github.com/hanzespinosa</a></li>
     <li><small>LinkedIn</small><a href="https://www.linkedin.com/in/hanzespinosa" target="_blank" rel="noopener">linkedin.com/in/hanzespinosa</a></li>
   </ul>
-</section>
-
-<section class="tab" id="research">
-  <h2><span class="n">§2</span>Research</h2>
-  <ul class="list" id="rs"></ul>
-
-</section>
-
-<section class="tab" id="notes">
-  <h2><span class="n">§3</span>Notes</h2>
-  <ul class="list" id="nt"></ul>
-
-</section>
 </main>
-<script>
-// Each section is its own tab, picked by the #hash in the address.
-{
-const tabs=[...document.querySelectorAll('.tab')],links=[...document.querySelectorAll('nav a')];
-const show=()=>{
-  const on=tabs.find(t=>'#'+t.id===location.hash)||tabs[0];
-  tabs.forEach(t=>t.classList.toggle('on',t===on));
-  links.forEach(a=>a.hash==='#'+on.id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  scrollTo(0,0);
-};
-document.documentElement.classList.add('js');
-addEventListener('hashchange',show);show();
-}
-</script>
-
 <footer><div class="wrap"><span>© 2026 Hanz Espinosa</span></div></footer>
 
 <script>
@@ -165,7 +112,7 @@ const rs=[
    "https://animorepository.dlsu.edu.ph/dlsushsresconproceedings/vol6/iss5/2/"]
 ];
 const isLive=p=>!p[5]||Date.now()>=new Date(p[5]+'T00:00');
-// Timeline link to a paper: opens its page, or the Research tab until that page is up.
+// Timeline link to a paper: opens its page, or the Research section until that page is up.
 const paper=(p,name)=>`<a href="${isLive(p)?p[4]+'" target="_blank" rel="noopener':'#research'}">Paper: ${name}</a>`;
 
 // Timeline: [year, month (0 = year only), lines of text, done | plan]
@@ -181,10 +128,6 @@ const tl=[
   [2026,12,[paper(rs[0],"Topic model educational implications"),"ICCE 2026, Christchurch"],"done"],
   [2030,0,["Graduate with a BS in Applied Mathematics","Ateneo de Manila University"],"plan"],
   [2031,0,["Master in Data Science","Ateneo de Manila University"],"plan"]
-];
-// Notes, newest first: [title, date, link ("" until it is ready)]
-const nt=[
-  ["Reflections on my first semester","December 2026",""]
 ];
 {
 const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -231,14 +174,14 @@ function prog(){
   fill.style.height=h+'px';fill.style.opacity=h?1:0;
   dots.forEach((d,i)=>{const lit=tl[i][3]!=='plan'&&ys[i]<=h+0.5;d.classList.toggle('lit',lit);lbs[i].classList.toggle('on',lit)});
 }
-let lq=0;const nro=new ResizeObserver(()=>{if(!lq)lq=requestAnimationFrame(()=>{lq=0;lay()})});nro.observe(box);lbs.forEach(l=>nro.observe(l));addEventListener('hashchange',lay);
+let lq=0;const nro=new ResizeObserver(()=>{if(!lq)lq=requestAnimationFrame(()=>{lq=0;lay()})});nro.observe(box);lbs.forEach(l=>nro.observe(l));
 let nq=0;addEventListener('scroll',()=>{if(!nq)nq=requestAnimationFrame(()=>{nq=0;prog()})},{passive:true});
 }
 document.getElementById('rs').innerHTML=rs.map((p,i)=>{
   const [t,a,v,y,u,from]=p,wait=!isLive(p),day=from&&new Date(from+'T00:00');
   return (i&&rs[i-1][3]===y?'':`<li class="yh">${y}</li>`)+`<li>${wait?`<span class="t">${t}</span>`:`<a class="t" href="${u}" target="_blank" rel="noopener">${t}</a>`}<span class="d">${a}</span><span class="d"><i>${v}</i>${wait?` · link available ${day.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}`:''}</span></li>`;
 }).join('');
-document.getElementById('nt').innerHTML=nt.map(([t,d,u])=>`<li>${u?`<a class="t" href="${u}" target="_blank" rel="noopener">${t}</a>`:`<span class="t">${t}</span>`}<span class="d">${d}${u?'':' · coming soon'}</span></li>`).join('');
+
 
 const cv=document.getElementById('hg'),ctx=cv.getContext('2d');
 const $=i=>document.getElementById(i);
@@ -295,9 +238,9 @@ const Q=Array.from({length:M},(_,k)=>tip(k,NC));
 function tip(k,nc){let x=0,y=0;for(let i=0;i<nc;i++){const c=F[i],a=2*Math.PI*c.f*k/M;x+=c.re*Math.cos(a)-c.im*Math.sin(a);y+=c.re*Math.sin(a)+c.im*Math.cos(a)}return[x,y]}
 function frame(){
   const cx=W/2,cy=H/2;
-  const red=getComputedStyle(document.querySelector('h2 .n')).color;
+  const red=getComputedStyle(cv).color;
   const blue=getComputedStyle(document.querySelector('a')).color;
-  const mute=getComputedStyle(document.querySelector('.lede')).color;
+  const mute=getComputedStyle(document.querySelector('footer .wrap')).color;
   ctx.clearRect(0,0,W,H);
   const end=still.matches?M:step;
   // trace so far, only where the pen is down
@@ -341,7 +284,7 @@ function mini(){
   const max=document.documentElement.scrollHeight-innerHeight;
   const f=max>0?Math.min(1,Math.max(0,scrollY/max)):1;
   const k=Math.ceil(f*M),s=Math.min(w/84,h/38),ox=w/2,oy=h/2;
-  const red=getComputedStyle(document.querySelector('h2 .n')).color;
+  const red=getComputedStyle(cv).color;
   mx.lineCap=mx.lineJoin='round';mx.lineWidth=1.6;
   const pass=(n,col)=>{mx.strokeStyle=col;mx.beginPath();let pv=0;
     for(let i=0;i<n;i++){const X=ox+Q[i][0]*s,Y=oy+Q[i][1]*s;if(on[i]&&pv)mx.lineTo(X,Y);else mx.moveTo(X,Y);pv=on[i]}
@@ -352,19 +295,8 @@ function mini(){
 }
 let mq=0;
 addEventListener('scroll',()=>{if(!mq)mq=requestAnimationFrame(()=>{mq=0;mini()})},{passive:true});
-addEventListener('resize',mini);addEventListener('hashchange',mini);
+addEventListener('resize',mini);
 mini();
-}
-</script>
-<script>
-// View counts (GoatCounter): each tab is counted as its own page.
-{
-const tab=()=>document.querySelector('.tab.on').id;
-window.goatcounter={
-  path:p=>tab()==='top'?p:p+'#'+tab(),
-  title:()=>tab()==='top'?'Home':tab()[0].toUpperCase()+tab().slice(1)
-};
-addEventListener('hashchange',()=>window.goatcounter.count?.({referrer:''}));
 }
 </script>
 <script data-goatcounter="https://sleepysheep27.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
