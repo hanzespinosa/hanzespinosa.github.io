@@ -39,5 +39,7 @@ const tl=[
   [2030,0,["Graduate with a BS in Applied Mathematics","Ateneo de Manila University"],"plan"],
   [2031,0,["Master in Data Science","Ateneo de Manila University"],"plan"]
 ];
-return {name,contact,rs,tl,isLive};
+// The video that plays on the laptop: YouTube id, start time in seconds, title.
+const video={id:"T0uMdTgH9EY",start:10,title:"minecraft fun"};
+return {name,contact,rs,tl,isLive,video};
 })();

@@ -38,8 +38,12 @@ const TALL={
   window:{...P.window,p:[1.34,1.52,.27]},timeline:{...P.timeline,p:[1.34,1.5,.27],pitch:13}
 };
 const at=v=>tall()&&TALL[v]||P[v];
+{ // Up close to the laptop, square on to its screen.
+  room.scene.updateMatrixWorld(true);const c=room.screen.getWorldPosition(new THREE.Vector3()),n=new THREE.Vector3(0,0,1).transformDirection(room.screen.matrixWorld);
+  for(const [o,d] of [[P,.4],[TALL,.92]])o.video=pose(c.clone().addScaledVector(n,d).toArray(),c.toArray(),46);
+}
 const PANELS=['research','contact'],LOOK=['left','desk','right','window'];
-let view='desk',sel=-1;
+let view='desk',sel=-1,roomSh=0;
 const cur={p:new THREE.Vector3(...P.desk.p),yaw:P.desk.yaw,pitch:P.desk.pitch,fov:P.desk.fov,sx:0,sy:0},aim={dy:0,dp:0,zoom:0};
 let W=1,H=1,px=1,ratio=Math.min(devicePixelRatio||1,small?1.6:2),dirty=true,shadows=2;
 const tall=()=>W/H<.8;
@@ -103,7 +107,9 @@ function route(){
   body.dataset.view=h;body.classList.toggle('reading',panel);$('panel').hidden=!panel;
   if(panel){if(!PANELS.includes(was))opener=document.activeElement;$('ptitle').textContent=PAGE[h][0];$('pbody').innerHTML=PAGE[h][1]();$('panel').scrollTop=0;$('panel').style.animation='none';void $('panel').offsetWidth;$('panel').style.animation='';$('ptitle').focus({preventScroll:true})}
   else if(PANELS.includes(was)&&opener?.isConnected){opener.focus?.({preventScroll:true});opener=null}
+  if(h==='video')startFilm();else if(h==='drawing')stopFilm();
   if(h==='drawing'&&was!=='drawing'&&!still.matches)room.replay();
+  if(h==='research')mark(room.topPaper());
   if(h==='timeline'){
     // Let the sun go down first if it is still up. After midnight it is already dark.
     if(nt<.9){setLive(false);const {set}=riseSet(t.y,t.m,t.d),min=Math.min(1439,set+95);runTo({min,back:t.min>min})}
@@ -130,12 +136,47 @@ function ui(){
   const tm=view==='timeline',dark=nt>.6;
   $('stars').hidden=!(tm&&dark);$('entry').hidden=!(tm&&dark);$('dusk').hidden=!(view==='window'&&!dark||tm&&!dark&&!sweep);
   $('lampb').setAttribute('aria-pressed',lampOn());
+  const wk=view==='drawing'?`<a href="#video">Watch “${S.video.title}”</a>`:view==='video'?'<a href="#drawing">Back to the drawing</a>':'';if($('watch').innerHTML!==wk)$('watch').innerHTML=wk;$('watch').hidden=!wk;
   const k=sel+'';if(k!==entryKey){
     entryKey=k;const e=S.tl[sel],y=S.tl[0][0],z=S.tl[S.tl.length-1][0];
     $('etext').innerHTML=e?e[2].map(l=>`<span>${l}</span>`).join('')+`<small>${when(e)}${e[3]==='plan'?', planned':''}</small>`:`<span>My timeline, as an integral from ${y} to ${z}</span><span>Pick a star. The dashed ones are still ahead.</span>`;
     lis.forEach((li,i)=>i===sel?li.setAttribute('aria-current','true'):li.removeAttribute('aria-current'));
     $('prev').disabled=sel<=0;$('next').disabled=sel>=S.tl.length-1;
   }
+}
+
+// ---------- Papers ----------
+// Put paper i on top of the pile and point it out in the list.
+function mark(i){
+  if(room.bring(i))dirty=true;
+  if(view==='research')[...$('pbody').querySelectorAll('li')].forEach((li,k)=>{const was=li.classList.contains('on');li.classList.toggle('on',k===i);if(k===i&&!was)li.scrollIntoView({block:'nearest',behavior:still.matches?'auto':'smooth'})});
+}
+for(const ev of ['pointerover','focusin'])$('pbody').addEventListener(ev,e=>{if(view!=='research')return;const li=e.target.closest('li');if(li)mark([...li.parentNode.children].indexOf(li))});
+
+// ---------- Video on the laptop ----------
+let film=null,filmOn=false;
+const tell=f=>film?.contentWindow?.postMessage(JSON.stringify({event:'command',func:f,args:''}),'*');
+function startFilm(){
+  if(film){tell('playVideo');return}
+  film=document.createElement('iframe');film.title=S.video.title;film.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';film.allowFullscreen=true;film.referrerPolicy='strict-origin-when-cross-origin';
+  film.src=`https://www.youtube-nocookie.com/embed/${S.video.id}?start=${S.video.start}&autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+  $('film').replaceChildren(film);room.setFilm(true);dirty=true;
+}
+function stopFilm(){if(!film)return;film=null;filmOn=false;$('film').replaceChildren();$('film').hidden=true;room.setFilm(false);dirty=true}
+// Lay the player over the laptop screen by handing CSS the same projection the 3D scene uses.
+const fm=new THREE.Matrix4(),fv=new THREE.Matrix4(),fs=new THREE.Matrix4();
+function placeFilm(){
+  if(!film)return;
+  const k=.292/1040,g=room.screen.matrixWorld;
+  fs.set(k,0,0,-.146, 0,-k,0,.0945-42*k, 0,0,1,.0004, 0,0,0,1);
+  fv.set(W/2,0,0,W/2, 0,-H/2,0,H/2, 0,0,1,0, 0,0,0,1);
+  fm.copy(fv).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse).multiply(g).multiply(fs);
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,ok=true;const e=fm.elements;
+  for(const [x,y] of [[0,0],[1040,0],[0,585],[1040,585]]){const w=e[3]*x+e[7]*y+e[15];if(w<=.01){ok=false;break}const X=(e[0]*x+e[4]*y+e[12])/w,Y=(e[1]*x+e[5]*y+e[13])/w;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)}
+  // Keep playing while the laptop is in sight, pause when it is not.
+  const vis=ok&&!PANELS.includes(view)&&Math.min(x1,W)-Math.max(x0,0)>(x1-x0)*.5&&Math.min(y1,H)-Math.max(y0,0)>(y1-y0)*.5;
+  if(vis!==filmOn){filmOn=vis;$('film').hidden=!vis;if(!vis)tell('pauseVideo')}
+  if(vis){const s=1/e[15];$('film').style.transform=`matrix3d(${e.map(v=>(v*s).toPrecision(9)).join()})`;$('film').classList.toggle('live',view==='video')}
 }
 
 // ---------- Pointer and keys ----------
@@ -147,12 +188,18 @@ function hitAt(x,y){
   const h=ray.intersectObjects(room.scene.children,true).find(q=>q.object.material?.colorWrite!==false&&!q.object.material?.transparent&&q.object.visible);
   let o=h?.object;
   if(o)while(o&&!o.userData.act){if(!o.visible)return null;o=o.parent}
-  if(o)return o.visible?{o,act:o.userData.act,label:o.userData.label}:null;
+  if(o&&o.userData.act==='drawing'&&(film||h.object===room.screen&&room.onTile(h.uv)))return{o,act:'video',label:`Watch “${S.video.title}”`};
+  if(o)return o.visible?{o,act:o.userData.act,label:o.userData.label,i:o.userData.i}:null;
   // Nothing in the way and pointing through the glass.
   if(view!=='window'&&view!=='timeline'){const d=ray.ray.direction,c=ray.ray.origin;if(d.z<0){const k=-c.z/d.z,X=c.x+d.x*k,Y=c.y+d.y*k;if((!h||h.distance>k)&&X>WIN.x0&&X<WIN.x1&&Y>WIN.y0&&Y<WIN.y1)return{act:'window',label:nt>.6?'Look out at the timeline':'Look out the window'}}}
   return null;
 }
 function hover(h,x=0,y=0){
+  if(h?.act==='paper'){
+    // Whichever paper you point at comes to the top of the pile. Let it land before picking another.
+    if(room.settling())return;
+    mark(h.i);if(view==='research'){const p=S.rs[h.i];h.label=S.isLive(p)?'Open this paper':'Link not up yet'}
+  }
   hot=h;const l=h&&h.star===undefined?h.act==='lamp'?(lampOn()?'Lamp off':'Lamp on'):h.act==='ring'?(ringOn?'Ring lamp off':'Ring lamp on'):h.label:'';
   cv.classList.toggle('hit',!!h);const g=$('tag');g.classList.toggle('on',!!l);
   if(l){g.textContent=l;const w=g.offsetWidth;g.style.transform=`translate(${clamp(x-w/2,8,W-w-8)}px,${Math.max(8,y-46)}px)`}
@@ -163,6 +210,10 @@ function act(h){
   else if(h.act==='date'){try{$('date').focus();$('date').showPicker()}catch{}}
   else if(h.act==='parol'){setLive(false);runTo({min:riseSet(t.y,t.m,t.d).set+70,back:t.min>riseSet(t.y,t.m,t.d).set+70})}
   else if(h.act==='drawing'&&view==='drawing')room.replay();
+  else if(h.act==='paper'){
+    const p=S.rs[h.i],top=room.topPaper()===h.i;mark(h.i);
+    if(view!=='research')go('research');else if(top&&S.isLive(p))open(p[4],'_blank','noopener');
+  }
   else go(h.act==='window'&&nt>.6?'timeline':h.act);
   dirty=true;
 }
@@ -210,7 +261,7 @@ addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(!$('panel').hidden)$('close').click();else if($('menu').classList.contains('open'))$('menub').click();else if(view!=='desk')go('desk');return}
   if(e.target.closest?.('input,#panel')||e.metaKey||e.ctrlKey||e.altKey)return;
   const s=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!s)return;e.preventDefault();
-  if(view==='timeline')choose(sel<0&&s<0?0:sel+s);else if(!PANELS.includes(view))go(LOOK[clamp(LOOK.indexOf(view)+s,0,3)]);
+  if(view==='timeline')choose(sel<0&&s<0?0:sel+s);else if(LOOK.includes(view))go(LOOK[clamp(LOOK.indexOf(view)+s,0,3)]);
 });
 
 // ---------- Frame ----------
@@ -245,7 +296,8 @@ function frame(now){
   // constellation draws itself, oldest star first
   if(view==='timeline'&&nt>.6&&draw<S.tl.length){draw=still.matches?99:draw+dt*3.2;dirty=true}
   if(view!=='timeline'&&nt>0&&draw<S.tl.length)draw=99;
-  if(!still.matches&&room.playing()&&(view==='desk'||view==='left'||view==='drawing')){room.screenTick(2);dirty=true}
+  if(room.movePapers(dt,view==='research',still.matches)){dirty=true;roomSh=2}
+  if(!still.matches&&!film&&room.playing()&&(view==='desk'||view==='left'||view==='drawing')){room.screenTick(2);dirty=true}
   const rect=pane(),alive=rect&&!still.matches;
   if(alive&&!dirty){skip^=1;if(skip)return;dirty=true}
   if(!dirty){last=now;return}
@@ -259,8 +311,8 @@ function frame(now){
     gl.setScissorTest(true);gl.setScissor(...rect);if(shadows&&(!sweep||(shadows+(skip=skip^1))%2))gl.shadowMap.needsUpdate=true;
     gl.render(city.scene,far);gl.setScissorTest(false);gl.clearDepth();
   }
-  if(shadows){gl.shadowMap.needsUpdate=true;shadows--}
-  gl.render(room.scene,cam);
+  if(shadows||roomSh){gl.shadowMap.needsUpdate=true;if(shadows)shadows--;if(roomSh)roomSh--}
+  gl.render(room.scene,cam);placeFilm();
   if(!$('stars').hidden)con.pts.forEach((p,i)=>{const s=toScreen(p,far),li=lis[i];if(!s||draw<i+.4){li.style.visibility='hidden';return}li.style.visibility='';li.style.transform=`translate(${s[0].toFixed(1)}px,${s[1].toFixed(1)}px)`});
   // Drop resolution on slow machines.
   if(dt>.034&&!sweep)slow++;else slow=Math.max(0,slow-.5);if(slow>45&&ratio>.8){ratio=Math.max(.8,ratio*.8);slow=0;size()}

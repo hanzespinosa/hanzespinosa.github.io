@@ -73,19 +73,40 @@ export function makeRoom(S){
   const scr=T.canvas(1040,672,()=>{}),sg=scr.getContext('2d'),scrT=T.tex(scr);
   const screenM=new THREE.MeshBasicMaterial({map:scrT,toneMapped:false}),screen=new THREE.Mesh(new THREE.PlaneGeometry(.292,.189),screenM);screen.position.set(0,.104,.0006);lid.add(screen);
   const bez=new THREE.Mesh(new THREE.PlaneGeometry(.3,.2),new THREE.MeshBasicMaterial({color:'#050507'}));bez.position.set(0,.1025,.0003);lid.add(bez);
-  let step=0,clockTxt='';
+  let step=0,clockTxt='',film=false;
+  const TILE=[812,586,206,56]; // the video tile on the laptop's desktop: x, y, width, height
+  const onTile=uv=>{const x=uv.x*1040,y=(1-uv.y)*672;return x>TILE[0]&&x<TILE[0]+TILE[2]&&y>TILE[1]&&y<TILE[1]+TILE[3]};
   const drawScreen=()=>{const g=sg,w=1040,h=672;g.fillStyle='#10131a';g.fillRect(0,0,w,h);g.fillStyle='#1b2029';g.fillRect(0,0,w,34);g.fillStyle='#d5d8de';g.font='600 18px Literata,Georgia,serif';g.textAlign='left';g.fillText(S.name.toLowerCase(),22,23);g.textAlign='right';g.font='400 18px Literata,Georgia,serif';g.fillText(clockTxt,w-22,23);
+    if(film){g.fillStyle='#000';g.fillRect(0,34,w,h-34);scrT.needsUpdate=true;return}
     drawName(g,w/2,h*.47,9.6,step,{width:6,ink:'#ff5a63'});
-    g.textAlign='center';g.fillStyle='#8f96a3';g.font='italic 400 25px Literata,Georgia,serif';g.fillText(`drawn by ${NC} spinning circles`,w/2,h-54);scrT.needsUpdate=true};
+    g.textAlign='center';g.fillStyle='#8f96a3';g.font='italic 400 25px Literata,Georgia,serif';g.fillText(`drawn by ${NC} spinning circles`,w/2,h-54);
+    {const [x,y,tw,th]=TILE;g.fillStyle='#232a36';g.beginPath();g.roundRect(x,y,tw,th,9);g.fill();g.fillStyle='#ff5a63';g.beginPath();g.moveTo(x+18,y+14);g.lineTo(x+18,y+th-14);g.lineTo(x+41,y+th/2);g.fill();g.fillStyle='#e6e8ec';g.font='400 21px Literata,Georgia,serif';g.textAlign='left';g.fillText(S.video.title,x+56,y+th/2+7)}
+    scrT.needsUpdate=true};
 
   // Research: the printed papers, fanned out.
-  const stack=pick(group(.31,TOP,1.62,Math.PI/2-.12),'research','Research papers');contact(.4,.46,.32,1.62,undefined,.6,.1);
+  const stack=group(.31,TOP,1.62,Math.PI/2-.12);contact(.4,.46,.32,1.62,undefined,.6,.1);
   const bond=mat('#f7f5ef',{roughness:.9}),sheet=(m,x,y,z,ry,p,curl=null,w=.21,h=.297)=>{
     if(!curl){const q=mesh(new THREE.BoxGeometry(w,.0012,h),[bond,bond,m,bond,bond,bond],x,y,z,p);q.rotation.y=ry;return q}
     const [cu,cv,lift]=curl,g=new THREE.PlaneGeometry(w,h,14,18),a=g.attributes.position;m.side=THREE.DoubleSide; // one corner lifts off the desk
     for(let i=0;i<a.count;i++){const s=(a.getX(i)/w*2*cu-a.getY(i)/h*2*cv)/2;a.setZ(i,lift*Math.pow(Math.max(0,s-.15)/.85,2))}
     g.rotateX(-Math.PI/2);g.computeVertexNormals();const q=mesh(g,m,x,y+.0008,z,p);q.rotation.y=ry;return q};
-  S.rs.slice().reverse().forEach((p,i)=>{for(let k=0;k<5;k++)sheet(k===4?mat('#fff',{map:T.tex(T.paperPage(p)),roughness:.9}):bond,-.035+i*.03+k*.0012,.001+(i*5+k)*.0014,.022-i*.02+k*.001,.2-i*.13+Math.sin(k*3+i)*.014,stack)});
+  const nP=S.rs.length,pile=S.rs.map((_,i)=>nP-1-i); // paper numbers, bottom to top
+  const papers=S.rs.map((p,i)=>{
+    const g=pick(group(0,0,0,0,stack),'paper',p[0].split(':')[0]);g.userData.i=i;
+    for(let k=0;k<5;k++)sheet(k===4?mat('#fff',{map:T.tex(T.paperPage(p)),roughness:.9}):bond,k*.0012,.001+k*.0014,k*.001,Math.sin(k*3+i)*.014,g);
+    return {g,j:nP-1-i-(nP-1)/2,y:(nP-1-i)*.0072,t:1};
+  });
+  let fan=0;
+  // Slide a paper out from under the others and lay it on top.
+  const bring=i=>{if(pile[nP-1]===i)return false;pile.splice(pile.indexOf(i),1);pile.push(i);papers[i].t=0;return true};
+  const movePapers=(dt,open,snap)=>{
+    let moving=false;const f=open?1:0;if(Math.abs(f-fan)>.002){fan=snap?f:fan+(f-fan)*(1-Math.exp(-dt*7));moving=true}
+    papers.forEach((p,i)=>{
+      const y=pile.indexOf(i)*.0072;if(p.t<1){p.t=snap?1:Math.min(1,p.t+dt/.42);moving=true}if(Math.abs(y-p.y)>.0001){p.y=snap?y:p.y+(y-p.y)*(1-Math.exp(-dt*16));moving=true}else p.y=y;
+      const arc=Math.sin(p.t*Math.PI),e=1+fan*2.5,side=p.j||.6;
+      p.g.position.set(-.005+p.j*.03*e+arc*Math.sign(side)*.085,p.y+arc*.04,.002-p.j*.02*(1+fan*.4)-(1-Math.min(1,Math.abs(p.j)))*fan*.05); // the middle one sits a little higher, so it never disappearsp.g.rotation.y=.07-p.j*.13*(1+fan*.25);
+    });return moving};
+  movePapers(0,false,true);
   const loose=sheet(mat('#fff',{map:T.tex(T.mathSheet(1)),roughness:.92}),.33,TOP+.002,1.99,1.9,scene,[1,1,.014]);
   // Charging cable, coiled.
   const coil=[];for(let i=0;i<=70;i++){const q=i/70*Math.PI*2*3.2;coil.push([.115+Math.cos(q)*(.034+.004*Math.sin(i)),TOP+.004+i*.00016,1.36+Math.sin(q)*(.075+.004*Math.cos(i*1.7))])}coil.push([.09,TOP+.006,1.24],[.06,TOP+.005,1.18]);coil.unshift([.05,TOP+.004,1.9],[.07,TOP+.004,1.66],[.12,TOP+.004,1.5]);tube(coil,.0028,blk,scene,260);
@@ -133,6 +154,7 @@ export function makeRoom(S){
     drawCal(d){T.drawCalendar(calC.getContext('2d'),d);calT.needsUpdate=true},
     playing:()=>step<STEPS,
     screenTick(n){if(n&&step<STEPS){step=Math.min(STEPS,step+n);drawScreen()}},
+    bring,movePapers,topPaper:()=>pile[nP-1],settling:()=>papers.some(p=>p.t<1),onTile,setFilm(v){film=v;drawScreen()},
     replay(){step=0;drawScreen()},finish(){step=STEPS;drawScreen()},
     clock(t){if(t!==clockTxt){clockTxt=t;drawScreen()}},
     // on: how far each lamp is switched on, 0 to 1.

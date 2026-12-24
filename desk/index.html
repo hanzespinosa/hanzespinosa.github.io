@@ -27,6 +27,8 @@ try{if(!document.createElement('canvas').getContext('webgl2'))throw 0}catch{loca
 <body class="loading" data-view="desk">
 <canvas id="scene" aria-label="A 3D view of my desk by a window over the city. Everything on it can also be reached from the menu."></canvas>
 
+<div id="film" hidden></div>
+
 <header>
   <div id="intro">
     <h1><a href="#desk">Hanz Espinosa</a></h1>
@@ -49,7 +51,8 @@ try{if(!document.createElement('canvas').getContext('webgl2'))throw 0}catch{loca
     <div id="etext"></div>
     <button type="button" id="next" aria-label="Later"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg></button>
   </section>
-  <p id="dusk" hidden>The timeline comes out after dark. <a href="#timeline">Skip to tonight</a></p>
+  <p id="watch" class="pill" hidden></p>
+  <p id="dusk" class="pill" hidden>The timeline comes out after dark. <a href="#timeline">Skip to tonight</a></p>
   <div id="dock">
     <nav id="views" aria-label="Look around"><a href="#left">Left</a><a href="#desk">Desk</a><a href="#right">Right</a><a href="#window">Window</a></nav>
     <button type="button" id="lampb" aria-pressed="false">Lamp</button>
@@ -75,7 +78,7 @@ try{if(!document.createElement('canvas').getContext('webgl2'))throw 0}catch{loca
 <script>
 // View counts (GoatCounter): each section is counted as its own page.
 {
-const tab=()=>{const h=location.hash.slice(1);return ['drawing','research','timeline','contact','window'].includes(h)?h:''};
+const tab=()=>{const h=location.hash.slice(1);return ['drawing','video','research','timeline','contact','window'].includes(h)?h:''};
 window.goatcounter={path:p=>tab()?p+'#'+tab():p,title:()=>tab()?'Desk: '+tab():'Desk'};
 let last=tab();addEventListener('hashchange',()=>{if(tab()!==last){last=tab();window.goatcounter.count?.({referrer:''})}});
 }

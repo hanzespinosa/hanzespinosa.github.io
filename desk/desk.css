@@ -14,6 +14,11 @@ svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-wi
 #scene.drag{cursor:grabbing}#scene.hit{cursor:pointer}
 .loading #scene{opacity:0}
 
+/* The video player, laid over the laptop's screen in perspective. */
+#film{position:fixed;left:0;top:0;width:1040px;height:585px;transform-origin:0 0;background:#000;pointer-events:none}
+#film.live{pointer-events:auto}
+#film iframe{width:100%;height:100%;border:0;display:block}
+
 /* Name on the bare wall; shrinks to a plate once you look elsewhere. */
 #intro{position:fixed;left:clamp(18px,3.4vw,52px);top:clamp(16px,3.6vh,40px);max-width:min(29em,58vw);color:var(--on-scene);pointer-events:none;transition:color .5s}
 h1{margin:0;font-weight:600;font-size:clamp(32px,4.4vw,60px);line-height:1.04;letter-spacing:-.015em;white-space:nowrap}
@@ -54,8 +59,9 @@ body.small:not(.loading) h1{font-size:17px;line-height:1.4;letter-spacing:0}
 #clock::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-5px;border-radius:50%;background:var(--orb,#ffd27a);border:2px solid var(--bg);box-shadow:0 0 0 1.5px var(--ink)}
 #clock::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--orb,#ffd27a);border:2px solid var(--bg);box-shadow:0 0 0 1.5px var(--ink)}
 
-#dusk{margin:0;background:var(--bg);border-radius:6px;padding:8px 14px;font-size:15px}
-#dusk a{color:var(--red);text-decoration:underline}
+
+.pill{margin:0;background:var(--bg);border-radius:6px;padding:8px 14px;font-size:15px}
+.pill a{color:var(--red);text-decoration:underline}
 #entry{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:8px;padding:8px;width:min(560px,100%)}
 #entry button{padding:10px;border-radius:4px;flex:none}
 #entry button:disabled{opacity:.3;cursor:default;background:none}
@@ -84,6 +90,8 @@ body.small:not(.loading) h1{font-size:17px;line-height:1.4;letter-spacing:0}
 #close{position:absolute;right:22px;top:26px;padding:10px;border-radius:4px}
 .list{list-style:none;margin:0;padding:0}
 .list li{padding:16px 0;border-top:1px solid var(--rule);overflow-wrap:break-word}
+.list li{transition:background .2s}
+.list li.on{background:var(--hover);box-shadow:-14px 0 var(--hover),14px 0 var(--hover)}
 .list .t{font-weight:600;display:block;line-height:1.4}
 .list .d{display:block;color:var(--mute);font-size:15px;margin-top:6px}
 .list a.t:hover,.contact a:hover{color:var(--red);text-decoration:underline}
