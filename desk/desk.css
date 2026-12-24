@@ -128,3 +128,33 @@ body.small:not(.loading) h1{font-size:17px;line-height:1.4;letter-spacing:0}
   #entry{padding:2px 8px}#panel{height:100%;left:auto;width:min(470px,60%);border-radius:0}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Walking around */
+#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgb(0 0 0/.45);opacity:0;pointer-events:none;transition:transform .15s}
+.locked #cross{opacity:.9}#cross.hit{transform:scale(1.9)}
+#say{position:fixed;left:50%;bottom:92px;transform:translate(-50%,8px);max-width:min(560px,calc(100vw - 32px));margin:0;padding:9px 16px;border-radius:6px;background:var(--bg);color:var(--ink);font-size:15px;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#say.on{opacity:1;transform:translate(-50%,0)}
+#stick{position:fixed;left:22px;bottom:190px;width:116px;height:116px;border-radius:50%;background:rgb(20 22 28/.28);border:1.5px solid rgb(255 255 255/.55);touch-action:none;z-index:2}
+#stick i{position:absolute;left:33px;top:33px;width:48px;height:48px;border-radius:50%;background:rgb(255 255 255/.85)}
+#soundb{border:1px solid var(--rule)}#soundb[aria-pressed=true],#standb[aria-pressed=true]{border-color:var(--red);color:var(--red)}#standb{border:1px solid var(--rule)}
+/* Small screens: three short rows, and the walking stick stands clear of them. */
+@media(max-width:860px) and (min-height:481px){
+  #dock{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px;width:100%;max-width:460px;box-sizing:border-box}
+  #views{grid-column:1/-1;display:flex;justify-content:space-between}
+  #standb,#lampb,#soundb{width:100%;margin:0;min-height:40px;padding:4px 6px}
+  #soundb{order:1}
+  #time{order:2;grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin:0;padding:0;border:0;width:100%}
+  #date{width:126px;min-width:0;padding:6px;font-size:14px}
+  #day{grid-column:1/-1;order:5;width:auto;min-width:0;height:22px;margin:0 2px}
+  #rise,#set{display:none}
+  #now{font-size:14px;white-space:nowrap;min-width:0}
+  #live{padding:6px 8px}
+  #stick{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 204px)}
+  #say{bottom:auto;top:68px;width:max-content}
+}
+@media(max-height:480px){
+  #date,#rise,#set{display:none}
+  #dock{gap:6px 8px}#views a,#dock button{padding:7px 8px;font-size:14px}
+  #time{gap:8px;padding-left:8px}#day{width:15vw;min-width:90px;height:22px}
+  #stick{bottom:70px}#say{bottom:64px}
+}

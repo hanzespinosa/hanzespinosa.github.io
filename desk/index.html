@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hanz Espinosa, at my desk</title>
-<meta name="description" content="Sit at my desk, change the time of day, and look out the window: after dark, my timeline is a constellation.">
-<meta property="og:title" content="Hanz Espinosa, at my desk">
-<meta property="og:description" content="Change the time of day and look out the window. After dark, my timeline is a constellation.">
+<title>Hanz Espinosa, in my room</title>
+<meta name="description" content="My room in 3D: sit at the desk, stand up and walk around, use everything, and change the time of day. After dark, my timeline is a constellation.">
+<meta property="og:title" content="Hanz Espinosa, in my room">
+<meta property="og:description" content="Walk around, use everything, and change the time of day. After dark, my timeline is a constellation.">
 <meta property="og:image" content="https://hanzespinosa.github.io/desk/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -25,14 +25,14 @@ try{if(!document.createElement('canvas').getContext('webgl2'))throw 0}catch{loca
 <link rel="modulepreload" href="lib/three.module.min.js">
 </head>
 <body class="loading" data-view="desk">
-<canvas id="scene" aria-label="A 3D view of my desk by a window over the city. Everything on it can also be reached from the menu."></canvas>
+<canvas id="scene" aria-label="My room in 3D, with a desk by a window over the city. The sections can also be reached from the menu."></canvas>
 
 <div id="film" hidden></div>
 
 <header>
   <div id="intro">
     <h1><a href="#desk">Hanz Espinosa</a></h1>
-    <p id="lede"><span class="mouse">Move to the edge of the screen</span><span class="touch">Drag</span> to look around, or change the time and see what’s outside.</p>
+    <p id="lede"><span class="mouse">Move to the edge of the screen</span><span class="touch">Drag</span> to look around. Press <span class="mouse">W</span><span class="touch">Stand up</span> to get up and walk.</p>
     <p id="status" role="status">Setting up the desk…</p>
     <noscript><p><a href="../">Read the plain page</a></p></noscript>
   </div>
@@ -44,6 +44,9 @@ try{if(!document.createElement('canvas').getContext('webgl2'))throw 0}catch{loca
 
 <ol id="stars" aria-label="Timeline" hidden></ol>
 <div id="tag" aria-hidden="true"></div>
+<div id="cross" aria-hidden="true"></div>
+<div id="stick" aria-hidden="true" hidden><i></i></div>
+<p id="say" role="status"></p>
 
 <div id="foot">
   <section id="entry" aria-live="polite" hidden>
@@ -55,7 +58,8 @@ try{if(!document.createElement('canvas').getContext('webgl2'))throw 0}catch{loca
   <p id="dusk" class="pill" hidden>The timeline comes out after dark. <a href="#timeline">Skip to tonight</a></p>
   <div id="dock">
     <nav id="views" aria-label="Look around"><a href="#left">Left</a><a href="#desk">Desk</a><a href="#right">Right</a><a href="#window">Window</a></nav>
-    <button type="button" id="lampb" aria-pressed="false">Lamp</button>
+    <button type="button" id="standb" aria-pressed="false">Stand up</button>
+    <button type="button" id="lampb" aria-pressed="false">Lamps</button>
     <div id="time">
       <input type="date" id="date" aria-label="Date outside" min="2000-01-01" max="2099-12-31">
       <div id="day">
@@ -65,6 +69,7 @@ try{if(!document.createElement('canvas').getContext('webgl2'))throw 0}catch{loca
       <output id="now" for="clock"></output>
       <button type="button" id="live" aria-pressed="true" title="Follow the real time in Manila">Now</button>
     </div>
+    <button type="button" id="soundb" aria-pressed="false">Sound</button>
   </div>
 </div>
 
@@ -83,7 +88,7 @@ window.goatcounter={path:p=>tab()?p+'#'+tab():p,title:()=>tab()?'Desk: '+tab():'
 let last=tab();addEventListener('hashchange',()=>{if(tab()!==last){last=tab();window.goatcounter.count?.({referrer:''})}});
 }
 </script>
-<script type="module" src="main.js" onerror="location.replace('../')"></script>
+<script type="module" src="app.js" onerror="location.replace('../')"></script>
 <script data-goatcounter="https://sleepysheep27.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

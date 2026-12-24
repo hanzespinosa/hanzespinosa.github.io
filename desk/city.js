@@ -10,18 +10,18 @@ const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 
 // Air: distant things lose contrast, warm colours first, and settle on the colour of the horizon.
 THREE.ShaderChunk.fog_fragment=`#ifdef USE_FOG
-  vec3 fogC=sRGBTransferEOTF(vec4(fogColor,1.)).rgb;
-  #ifdef TONE_MAPPING
-    fogC=toneMapping(fogC);
-  #endif
-  fogC=sRGBTransferOETF(vec4(fogC,1.)).rgb;
   vec3 air=exp(-pow(vFogDepth*fogDensity,1.12)*vec3(.82,1.,1.32));
+  #ifdef TONE_MAPPING
+    vec3 fogC=sRGBTransferOETF(vec4(toneMapping(sRGBTransferEOTF(vec4(fogColor,1.)).rgb),1.)).rgb;
+  #else
+    vec3 fogC=fogColor;
+  #endif
   gl_FragColor.rgb=gl_FragColor.rgb*air+fogC*(1.-air);
 #endif`;
 
 export function makeCity({small}){
   const scene=new THREE.Scene(),r=rng(12),glow=[],D=new THREE.Object3D(),col=new THREE.Color();
-  scene.fog=new THREE.FogExp2('#cfe0ea',.0005);
+  scene.fog=new THREE.FogExp2('#cfe0ea',.00038);
   const L=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o}),M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.85,...o});
   const add=(geo,mat,x=0,y=0,z=0,ry=0,cast=true)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=cast;m.receiveShadow=true;scene.add(m);return m};
   const boxG=new THREE.BoxGeometry(1,1,1),block=(m,x,y,z,w,h,d,ry=TILT,cast=true)=>{const q=add(boxG,m,x,y,z,ry,cast);q.scale.set(w,h,d);return q};
