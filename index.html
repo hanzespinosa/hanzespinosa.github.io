@@ -7,7 +7,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="favicon.png">
-<meta name="claude:search" content="A one-page personal homepage in a single quiet column. It opens with an animated Fourier-series drawing where a chain of 18 spinning circles writes the name Hanz, followed by a list of research papers, a vertical number-line timeline that glows as you scroll, and contact links. Similar to an academic personal site.">
+<meta name="claude:search" content="A one-page personal homepage in a single quiet column. It has a small Fourier-series drawing of the name Hanz in the header that turns red as you scroll, a list of research papers, a vertical number-line timeline that glows as you scroll, and contact links. Similar to an academic personal site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
@@ -22,15 +22,13 @@ a:hover{color:var(--red);text-decoration:underline}
 a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 .wrap{max-width:760px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left,0px))}
 header{border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:5;background:var(--bg)}
-.brand{display:flex;align-items:center;gap:12px}
-#mini{width:84px;height:34px;display:block}
+.brand{display:flex;align-items:center;gap:6px}
+#mini{width:84px;height:34px;display:block;color:var(--red)}
 header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;padding-block:18px}
 .mark{font-weight:600;font-size:19px;margin:0;line-height:1.6}
 .mark a:hover{color:inherit;text-decoration:none}
 h2{font-size:24px;font-weight:600;margin:64px 0 16px;line-height:1.2}
-figure{margin:28px 0 28px}
-.plate{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:14px}
-canvas{color:var(--red);display:block;width:100%;height:clamp(220px,42vw,380px)}
+main>h2:first-child{margin-top:48px}
 #nl{margin:28px 0 0}
 #nl>figcaption{margin:0 0 22px}
 .nlb{position:relative}
@@ -69,16 +67,10 @@ footer .wrap{padding-block:22px;font-size:14px;color:var(--mute);display:flex;fl
 </head>
 <body>
 <header><div class="wrap">
-  <div class="brand"><canvas id="mini" aria-hidden="true"></canvas><h1 class="mark"><a href="#top">Hanz Spin</a></h1></div>
+  <div class="brand"><canvas id="mini" aria-hidden="true"></canvas><h1 class="mark"><a href="#top" aria-label="Hanz Espin">Espin</a></h1></div>
 </div></header>
 
 <main class="wrap">
-  <figure>
-    <div class="plate">
-      <canvas id="hg" aria-label="Spinning circles tracing the name Hanz"></canvas>
-    </div>
-  </figure>
-
   <h2 id="research">Research</h2>
   <ul class="list" id="rs"></ul>
 
@@ -183,9 +175,6 @@ document.getElementById('rs').innerHTML=rs.map((p,i)=>{
 }).join('');
 
 
-const cv=document.getElementById('hg'),ctx=cv.getContext('2d');
-const $=i=>document.getElementById(i);
-
 // The name as pen strokes: [points, pen down?]. Box is x 10..90, y 5..40.
 const arc=(cx,cy,r,a0,a1,n=24)=>Array.from({length:n+1},(_,i)=>{const a=a0+(a1-a0)*i/n;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]});
 const segs=[
@@ -227,56 +216,10 @@ for(let f=-M/2;f<M/2;f++){
 F.sort((a,b)=>b.r-a.r);
 
 const NC=18; // circles in the chain
-const still=matchMedia('(prefers-reduced-motion: reduce)');
-let step=0,W=0,H=0,S=1;
-function size(){
-  const r=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;
-  cv.width=W*r;cv.height=H*r;ctx.setTransform(r,0,0,r,0,0);
-  S=Math.min(W*0.78/80,H*0.62/35);
-}
 const Q=Array.from({length:M},(_,k)=>tip(k,NC));
 function tip(k,nc){let x=0,y=0;for(let i=0;i<nc;i++){const c=F[i],a=2*Math.PI*c.f*k/M;x+=c.re*Math.cos(a)-c.im*Math.sin(a);y+=c.re*Math.sin(a)+c.im*Math.cos(a)}return[x,y]}
-function frame(){
-  const cx=W/2,cy=H/2;
-  const red=getComputedStyle(cv).color;
-  const blue=getComputedStyle(document.querySelector('a')).color;
-  const mute=getComputedStyle(document.querySelector('footer .wrap')).color;
-  ctx.clearRect(0,0,W,H);
-  const end=still.matches?M:step;
-  // trace so far, only where the pen is down
-  ctx.strokeStyle=red;ctx.lineWidth=2.5;ctx.lineCap=ctx.lineJoin='round';ctx.beginPath();
-  let prev=null;
-  for(let k=0;k<=end;k++){
-    const kk=k%M,[x,y]=Q[kk],X=cx+x*S,Y=cy+y*S;
-    if(on[kk]&&prev)ctx.lineTo(X,Y);else ctx.moveTo(X,Y);
-    prev=on[kk];
-  }
-  ctx.stroke();
-  if(still.matches)return;
-  // the chain of circles
-  let x=0,y=0;ctx.lineWidth=1;
-  for(let i=0;i<NC;i++){
-    const c=F[i],a=2*Math.PI*c.f*step/M;
-    const nx=x+c.re*Math.cos(a)-c.im*Math.sin(a),ny=y+c.re*Math.sin(a)+c.im*Math.cos(a);
-    if(c.r*S>0.6){
-      ctx.globalAlpha=0.25;ctx.strokeStyle=mute;ctx.beginPath();ctx.arc(cx+x*S,cy+y*S,c.r*S,0,2*Math.PI);ctx.stroke();
-      ctx.globalAlpha=0.7;ctx.strokeStyle=blue;ctx.beginPath();ctx.moveTo(cx+x*S,cy+y*S);ctx.lineTo(cx+nx*S,cy+ny*S);ctx.stroke();
-    }
-    x=nx;y=ny;
-  }
-  ctx.globalAlpha=1;ctx.fillStyle=red;ctx.beginPath();ctx.arc(cx+x*S,cy+y*S,3.5,0,2*Math.PI);ctx.fill();
-}
-let playing=!still.matches;
-function loop(){
-  step=Math.min(M,step+2);
-  frame();
-  if(step<M)requestAnimationFrame(loop);else playing=false;
-}
-const ro=new ResizeObserver(()=>{size();if(!playing)frame()});ro.observe(cv);
-size();if(playing)loop();else{step=M;frame()}
-
 // Small name in the header, written out as the page scrolls.
-const mc=$('mini'),mx=mc.getContext('2d');
+const mc=document.getElementById('mini'),mx=mc.getContext('2d');
 function mini(){
   const r=devicePixelRatio||1,w=mc.clientWidth,h=mc.clientHeight;
   if(mc.width!==w*r){mc.width=w*r;mc.height=h*r}
@@ -284,12 +227,12 @@ function mini(){
   const max=document.documentElement.scrollHeight-innerHeight;
   const f=max>0?Math.min(1,Math.max(0,scrollY/max)):1;
   const k=Math.ceil(f*M),s=Math.min(w/84,h/38),ox=w/2,oy=h/2;
-  const red=getComputedStyle(cv).color;
+  const red=getComputedStyle(mc).color;
   mx.lineCap=mx.lineJoin='round';mx.lineWidth=1.6;
   const pass=(n,col)=>{mx.strokeStyle=col;mx.beginPath();let pv=0;
     for(let i=0;i<n;i++){const X=ox+Q[i][0]*s,Y=oy+Q[i][1]*s;if(on[i]&&pv)mx.lineTo(X,Y);else mx.moveTo(X,Y);pv=on[i]}
     mx.stroke()};
-  pass(M,getComputedStyle(document.querySelector('header')).borderBottomColor);
+  pass(M,getComputedStyle(document.body).color);
   pass(k,red);
   if(k>0&&k<M){mx.fillStyle=red;mx.beginPath();mx.arc(ox+Q[k-1][0]*s,oy+Q[k-1][1]*s,2.2,0,2*Math.PI);mx.fill()}
 }
