@@ -10,7 +10,8 @@ const small=Math.min(innerWidth,innerHeight)<620||navigator.maxTouchPoints>1&&in
 await Promise.race([Promise.all(['600 30px Literata','400 30px Literata','italic 400 30px Literata','400 40px "Reenie Beanie"'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))]);
 
 // ---------- Scene ----------
-const cv=$('scene'),gl=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
+// An opaque canvas: otherwise soft leaf edges would let the page background show through.
+const cv=$('scene'),ctx=cv.getContext('webgl2',{alpha:false,antialias:true,depth:true,stencil:false,powerPreference:'high-performance'}),gl=new THREE.WebGLRenderer({canvas:cv,context:ctx,antialias:true});
 gl.autoClear=false;gl.toneMapping=THREE.ACESFilmicToneMapping;gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFSoftShadowMap;gl.shadowMap.autoUpdate=false;
 const cam=new THREE.PerspectiveCamera(60,1,.03,30),far=new THREE.PerspectiveCamera(60,1,1,9000);cam.rotation.order=far.rotation.order='YXZ';
 const city=makeCity({small}),sky=makeSky(),con=makeConstellation(S.tl),room=makeRoom(S);
@@ -20,14 +21,19 @@ city.scene.add(sky.dome,sky.stars,con.group);
   const p=new THREE.PMREMGenerator(gl);room.scene.environment=p.fromScene(e,.04).texture;p.dispose();
 }
 
+// The city's glass and car paint reflect the real sky, so it is captured again whenever the light changes.
+const skyBox=new THREE.Scene(),skyCam=new THREE.PMREMGenerator(gl);let skyRT=null,skyAlt=999;
+{const d=new THREE.Mesh(new THREE.SphereGeometry(60,32,20),sky.dome.material),g=new THREE.Mesh(new THREE.CircleGeometry(60,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#2b3326'}));g.position.y=-1.5;skyBox.add(d,g);skyBox.userData.ground=g.material}
+function reflectSky(){const a=info.sun.alt;if(Math.abs(a-skyAlt)<(sweep?4:.6))return;skyAlt=a;skyBox.userData.ground.color.set('#3a4433').multiplyScalar(.08+.92*smoothstep(a,-7,12));const n=skyCam.fromScene(skyBox,.02,.5,100);city.scene.environment=n.texture;skyRT?.dispose();skyRT=n}
+
 // ---------- Where you can look ----------
 const pose=(p,t,fov=60)=>{const d=new THREE.Vector3(...t).sub(new THREE.Vector3(...p));return{p,yaw:Math.atan2(d.x,-d.z)/R,pitch:Math.atan2(d.y,Math.hypot(d.x,d.z))/R,fov}};
 const P={
   desk:pose([1.73,1.37,2.14],[.69,.95,.44],60),
   left:pose([1.2,1.3,1.4],[.2,.76,1.27],56),
   right:pose([1.3,1.3,1.22],[1.3,.8,.2],58),
-  window:{p:[1.34,1.52,.5],yaw:1,pitch:-9,fov:56},
-  timeline:{p:[1.34,1.52,.5],yaw:0,pitch:15.5,fov:56},
+  window:{p:[1.34,1.56,.34],yaw:1,pitch:-9,fov:56},
+  timeline:{p:[1.34,1.56,.36],yaw:0,pitch:15.5,fov:56},
   drawing:pose([.86,1.05,1.22],[.28,.84,1.02],46),
   research:pose([.74,1.29,1.65],[.31,.75,1.6],46),
   contact:pose([.47,1.17,.72],[.21,1.02,.15],44)
@@ -306,6 +312,7 @@ function frame(now){
   for(const c of [cam,far]){c.fov=cur.fov;c.position.copy(cur.p);c.rotation.set(cur.pitch*R,-cur.yaw*R,0);if(cur.sx>.5||cur.sy>.5)c.setViewOffset(W,H,cur.sx,cur.sy,W,H);else c.clearViewOffset();c.updateProjectionMatrix();c.updateMatrixWorld()}
   gl.setClearColor('#8b867a');gl.clear();
   if(rect){
+    reflectSky();
     if(alive)city.move(dt);sky.tick(tick,px);
     con.set({opacity:nt,draw,sel:view==='timeline'?sel:-1,px:px*(view==='timeline'?1:.62)*(tall()?.8:1),t:tick});
     gl.setScissorTest(true);gl.setScissor(...rect);if(shadows&&(!sweep||(shadows+(skip=skip^1))%2))gl.shadowMap.needsUpdate=true;

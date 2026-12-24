@@ -6,8 +6,8 @@ export const dirOf=(az,el)=>new THREE.Vector3(Math.sin(az*D)*Math.cos(el*D),Math
 // Sky colours by sun altitude in degrees: [altitude, overhead, horizon, glow around the sun, glow strength]
 const KEY=[
   [-90,'#070b19','#262b45','#1b2036',0],[-18,'#070b19','#262b45','#1b2036',0],[-11,'#0c1430','#3a3550','#7a3f3a',.35],
-  [-6,'#182a55','#7d5a66','#f0703a',.8],[-2,'#31568f','#e79a6c','#ff8a3c',1.1],[2,'#4a80bd','#f6b478','#ff9d48',1.25],
-  [8,'#4687cb','#e6dcc6','#ffd89a',.8],[20,'#3a7fd0','#cfe3ef','#fff0cf',.45],[90,'#2c70c8','#c2dcee','#fff6df',.35]
+  [-6,'#182a55','#7d5a66','#f0703a',.8],[-2,'#31568f','#e79a6c','#ff8a3c',1.1],[2,'#4d7db4','#f7ad6c','#ff8f3a',1.35],
+  [8,'#4a86c4','#f1d3a4','#ffbf6e',1.05],[20,'#3a7fd0','#cfe3ef','#fff0cf',.45],[90,'#2c70c8','#c2dcee','#fff6df',.35]
 ].map(([a,z,h,g,s])=>({a,z:new THREE.Color(z),h:new THREE.Color(h),g:new THREE.Color(g),s}));
 export function palette(alt){
   let i=1;while(i<KEY.length-1&&KEY[i].a<alt)i++;
@@ -30,7 +30,8 @@ void main(){
   float s=max(dot(d,uSun),0.);
   c+=uGlow*(pow(s,5.)*.42*exp(-h*5.)+pow(s,40.)*.45+pow(s,500.)*1.6);
   float up=smoothstep(-.02,.0,uSun.y);
-  c=mix(c,mix(vec3(1.,.62,.3),vec3(1.,.95,.84),smoothstep(.02,.35,uSun.y))*5.,smoothstep(.99955,.99975,s)*up);
+  vec3 disc=mix(vec3(1.,.7,.42),vec3(1.,.95,.84),smoothstep(.02,.35,uSun.y))*mix(2.6,5.,smoothstep(.04,.3,uSun.y));
+  c=mix(c,max(c*1.2,disc),smoothstep(.99982,.9999,s)*up);
   // thin streaky cloud, lit from the side the sun is on
   vec2 q=d.xz/(h+.16);float f=fbm(q*vec2(.55,1.7)+vec2(uT*.004,0.));
   float cl=smoothstep(.52,.86,f)*smoothstep(.015,.12,h)*(1.-smoothstep(.55,.95,h));
