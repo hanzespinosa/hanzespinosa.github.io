@@ -55,13 +55,15 @@ canvas{display:block;width:100%;height:clamp(220px,42vw,380px)}
 .dot.lit{background:var(--ink);box-shadow:0 0 8px 1px var(--glow)}
 a.dot::before{content:"";position:absolute;inset:-1px -12px}
 .dot.hot{background:var(--red);border-color:var(--red)}
-.lb.hot a{color:var(--red);text-decoration:underline}
+.lb a{transition:color .25s}
+.lb.on a,.lb.hot a{color:var(--red)}
+.lb.hot a{text-decoration:underline}
 .nlb svg{position:absolute;inset:0;overflow:visible;pointer-events:none}
 .lb{position:absolute;left:92px;right:0;display:flex;flex-direction:column;line-height:1.45}
 .lb span+span{font-size:15px;color:var(--mute)}
 .lb small{font-size:13px;color:var(--mute);margin-top:2px}
 .lb.plan>span{color:var(--mute)}
-@media(prefers-reduced-motion:reduce){.dot{transition:none}}
+@media(prefers-reduced-motion:reduce){.dot,.lb a{transition:none}}
 figcaption{font-size:14px;color:var(--mute);margin-top:10px}
 dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:8px 18px;margin:0}
 dt{color:var(--mute);font-style:italic}dd{margin:0}
@@ -227,7 +229,7 @@ function prog(){
   const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const h=rm?cap:Math.min(cap,Math.max(0,innerHeight*0.6-box.getBoundingClientRect().top));
   fill.style.height=h+'px';fill.style.opacity=h?1:0;
-  dots.forEach((d,i)=>d.classList.toggle('lit',tl[i][3]!=='plan'&&ys[i]<=h+0.5));
+  dots.forEach((d,i)=>{const lit=tl[i][3]!=='plan'&&ys[i]<=h+0.5;d.classList.toggle('lit',lit);lbs[i].classList.toggle('on',lit)});
 }
 let lq=0;const nro=new ResizeObserver(()=>{if(!lq)lq=requestAnimationFrame(()=>{lq=0;lay()})});nro.observe(box);lbs.forEach(l=>nro.observe(l));addEventListener('hashchange',lay);
 let nq=0;addEventListener('scroll',()=>{if(!nq)nq=requestAnimationFrame(()=>{nq=0;prog()})},{passive:true});
