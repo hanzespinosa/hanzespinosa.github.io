@@ -75,8 +75,8 @@ export function makeRoom(S){
   const bez=new THREE.Mesh(new THREE.PlaneGeometry(.3,.2),new THREE.MeshBasicMaterial({color:'#050507'}));bez.position.set(0,.1025,.0003);lid.add(bez);
   let step=0,clockTxt='';
   const drawScreen=()=>{const g=sg,w=1040,h=672;g.fillStyle='#10131a';g.fillRect(0,0,w,h);g.fillStyle='#1b2029';g.fillRect(0,0,w,34);g.fillStyle='#d5d8de';g.font='600 18px Literata,Georgia,serif';g.textAlign='left';g.fillText(S.name.toLowerCase(),22,23);g.textAlign='right';g.font='400 18px Literata,Georgia,serif';g.fillText(clockTxt,w-22,23);
-    drawName(g,w/2,h*.47,6,step,{width:6,ink:'#ff5a63'});
-    g.textAlign='center';g.fillStyle='#8f96a3';g.font='italic 400 25px Literata,Georgia,serif';g.fillText(`drawn by ${NC} spinning circles`,w/2,h-34);scrT.needsUpdate=true};
+    drawName(g,w/2,h*.47,9.6,step,{width:6,ink:'#ff5a63'});
+    g.textAlign='center';g.fillStyle='#8f96a3';g.font='italic 400 25px Literata,Georgia,serif';g.fillText(`drawn by ${NC} spinning circles`,w/2,h-54);scrT.needsUpdate=true};
 
   // Research: the printed papers, fanned out.
   const stack=pick(group(.31,TOP,1.62,Math.PI/2-.12),'research','Research papers');contact(.4,.46,.32,1.62,undefined,.6,.1);

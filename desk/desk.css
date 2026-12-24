@@ -75,9 +75,8 @@ body.small:not(.loading) h1{font-size:17px;line-height:1.4;letter-spacing:0}
 #stars .plan button{color:#b9c4e2;font-style:italic}
 #stars button:hover,#stars [aria-current] button{text-decoration:underline;text-underline-offset:3px}
 
-#tag,#place{position:fixed;left:0;top:0;background:var(--bg);color:var(--ink);border-radius:4px;padding:4px 10px;font-size:15px;pointer-events:none;opacity:0;transition:opacity .15s;white-space:nowrap}
-#tag.on,#place.on{opacity:1}
-#place::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:34px;background:var(--bg)}
+#tag{position:fixed;left:0;top:0;background:var(--bg);color:var(--ink);border-radius:4px;padding:4px 10px;font-size:15px;pointer-events:none;opacity:0;transition:opacity .15s;white-space:nowrap}
+#tag.on{opacity:1}
 
 #panel{position:fixed;right:0;top:0;bottom:0;width:min(470px,100%);background:var(--bg);overflow:auto;overscroll-behavior:contain;padding:30px 34px 40px;animation:in .45s cubic-bezier(.2,.7,.2,1)}
 @keyframes in{from{transform:translateX(40px);opacity:0}}

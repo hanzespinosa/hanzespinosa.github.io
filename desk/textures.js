@@ -61,10 +61,10 @@ export const mathSheet=k=>canvas(620,877,(g,w,h)=>{
   if(k===0){
     t('drawing my name with circles',56,84,50);scribble(g,r,56,104,400);
     t('e^(iθ) = cos θ + i sin θ',70,176);t('z(t) = Σ cₖ e^(2πikt)',70,240);t('cₖ = 1/N Σ zₙ e^(−2πikn/N)',70,304);
-    t('100 circles is enough for my name',70,372,40);
+    t('18 circles is enough for my name',70,372,40);
     g.beginPath();g.arc(190,540,96,0,7);g.stroke();g.beginPath();g.arc(286,540,44,0,7);g.stroke();g.beginPath();g.arc(318,511,18,0,7);g.stroke();
     g.beginPath();g.moveTo(190,540);g.lineTo(286,540);g.lineTo(318,511);g.lineTo(334,500);g.stroke();
-    t('← keep adding',368,520,42);for(let i=0;i<4;i++)t(['∴ converges','try N = 1500','check the pen-up jumps','ok!!'][i],70,700+i*42,40);
+    t('← keep adding',368,520,42);for(let i=0;i<4;i++)t(['∴ converges','try N = 600','check the pen-up jumps','ok!!'][i],70,700+i*42,40);
   }else if(k===1){
     t('angle at centre = 2 × angle at rim',50,82,46);
     g.beginPath();g.arc(300,300,160,0,7);g.stroke();

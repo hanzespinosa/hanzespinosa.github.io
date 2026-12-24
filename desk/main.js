@@ -215,7 +215,7 @@ addEventListener('keydown',e=>{
 
 // ---------- Frame ----------
 function toScreen(p,c){v3.copy(p).project(c);if(v3.z>1||v3.z<-1)return null;return[(v3.x+1)/2*W,(1-v3.y)/2*H]}
-const corners=[[WIN.x0,WIN.y0],[WIN.x1,WIN.y0],[WIN.x0,WIN.y1],[WIN.x1,WIN.y1]].map(([x,y])=>new THREE.Vector3(x,y,0)),campus=new THREE.Vector3(150,-52,-430);
+const corners=[[WIN.x0,WIN.y0],[WIN.x1,WIN.y0],[WIN.x0,WIN.y1],[WIN.x1,WIN.y1]].map(([x,y])=>new THREE.Vector3(x,y,0));
 // Screen rectangle covered by the window, so the city is only drawn where it shows.
 function pane(){
   if(cur.p.z<.8)return[0,0,W,H];
@@ -245,7 +245,7 @@ function frame(now){
   // constellation draws itself, oldest star first
   if(view==='timeline'&&nt>.6&&draw<S.tl.length){draw=still.matches?99:draw+dt*3.2;dirty=true}
   if(view!=='timeline'&&nt>0&&draw<S.tl.length)draw=99;
-  if(!still.matches&&room.playing()&&(view==='desk'||view==='left'||view==='drawing')){room.screenTick(4);dirty=true}
+  if(!still.matches&&room.playing()&&(view==='desk'||view==='left'||view==='drawing')){room.screenTick(2);dirty=true}
   const rect=pane(),alive=rect&&!still.matches;
   if(alive&&!dirty){skip^=1;if(skip)return;dirty=true}
   if(!dirty){last=now;return}
@@ -262,7 +262,6 @@ function frame(now){
   if(shadows){gl.shadowMap.needsUpdate=true;shadows--}
   gl.render(room.scene,cam);
   if(!$('stars').hidden)con.pts.forEach((p,i)=>{const s=toScreen(p,far),li=lis[i];if(!s||draw<i+.4){li.style.visibility='hidden';return}li.style.visibility='';li.style.transform=`translate(${s[0].toFixed(1)}px,${s[1].toFixed(1)}px)`});
-  const pl=view==='window'?toScreen(campus,far):null,pe=$('place');pe.classList.toggle('on',!!pl&&!moving);if(pl)pe.style.transform=`translate(${pl[0]-pe.offsetWidth/2}px,${pl[1]-68}px)`;
   // Drop resolution on slow machines.
   if(dt>.034&&!sweep)slow++;else slow=Math.max(0,slow-.5);if(slow>45&&ratio>.8){ratio=Math.max(.8,ratio*.8);slow=0;size()}
 }
