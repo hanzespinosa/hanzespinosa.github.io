@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hanz Espin, at my desk</title>
+<meta name="description" content="Sit at my desk, change the time of day, and look out the window: after dark, my timeline is a constellation.">
+<meta property="og:title" content="Hanz Espin, at my desk">
+<meta property="og:description" content="Change the time of day and look out the window. After dark, my timeline is a constellation.">
+<meta property="og:image" content="https://hanzespinosa.github.io/desk/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="../favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="../favicon.png">
+<script>
+// No WebGL, no desk: go straight to the plain page.
+try{if(!document.createElement('canvas').getContext('webgl2'))throw 0}catch{location.replace('../')}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Reenie+Beanie&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="desk.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<link rel="modulepreload" href="lib/three.core.min.js">
+<link rel="modulepreload" href="lib/three.module.min.js">
+</head>
+<body class="loading" data-view="desk">
+<canvas id="scene" aria-label="A 3D view of my desk by a window that looks over Ateneo. Everything on it can also be reached from the menu."></canvas>
+
+<header>
+  <div id="intro">
+    <h1><a href="#desk">Hanz Espin</a></h1>
+    <p id="lede">Drag to look around, or change the time and see what’s outside.</p>
+    <p id="status" role="status">Setting up the desk…</p>
+    <noscript><p><a href="../">Read the plain page</a></p></noscript>
+  </div>
+  <button id="menub" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav id="menu" aria-label="Sections">
+    <a href="#drawing">Drawing</a><a href="#research">Research</a><a href="#timeline">Timeline</a><a href="#contact">Contact</a><a href="../">Plain page</a>
+  </nav>
+</header>
+
+<ol id="stars" aria-label="Timeline" hidden></ol>
+<div id="tag" aria-hidden="true"></div>
+<div id="place" aria-hidden="true">Ateneo de Manila University</div>
+
+<div id="foot">
+  <section id="entry" aria-live="polite" hidden>
+    <button type="button" id="prev" aria-label="Earlier"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
+    <div id="etext"></div>
+    <button type="button" id="next" aria-label="Later"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg></button>
+  </section>
+  <p id="dusk" hidden>The timeline comes out after dark. <a href="#timeline">Skip to tonight</a></p>
+  <div id="dock">
+    <nav id="views" aria-label="Look around"><a href="#left">Left</a><a href="#desk">Desk</a><a href="#right">Right</a><a href="#window">Window</a></nav>
+    <button type="button" id="lampb" aria-pressed="false">Lamp</button>
+    <div id="time">
+      <input type="date" id="date" aria-label="Date outside" min="2000-01-01" max="2099-12-31">
+      <div id="day">
+        <input type="range" id="clock" aria-label="Time outside" min="0" max="1439" step="1" value="720">
+        <span id="rise"></span><span id="set"></span>
+      </div>
+      <output id="now" for="clock"></output>
+      <button type="button" id="live" aria-pressed="true" title="Follow the real time in Manila">Now</button>
+    </div>
+  </div>
+</div>
+
+<aside id="panel" role="dialog" aria-labelledby="ptitle" hidden>
+  <button type="button" id="close" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+  <h2 id="ptitle" tabindex="-1"></h2>
+  <div id="pbody"></div>
+</aside>
+
+<script src="content.js"></script>
+<script>
+// View counts (GoatCounter): each section is counted as its own page.
+{
+const tab=()=>{const h=location.hash.slice(1);return ['drawing','research','timeline','contact','window'].includes(h)?h:''};
+window.goatcounter={path:p=>tab()?p+'#'+tab():p,title:()=>tab()?'Desk: '+tab():'Desk'};
+let last=tab();addEventListener('hashchange',()=>{if(tab()!==last){last=tab();window.goatcounter.count?.({referrer:''})}});
+}
+</script>
+<script type="module" src="main.js" onerror="location.replace('../')"></script>
+<script data-goatcounter="https://sleepysheep27.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
